@@ -1,0 +1,27 @@
+# Editable design sources stay local.
+*.[pP][sS][dD]
+*.[pP][sS][bB]
+
+# Publish only the chosen logo, icon and interface references.
+/Branding/*
+!/Branding/Play-Stacks/
+/Branding/Play-Stacks/*
+!/Branding/Play-Stacks/B.png
+!/Branding/Play-Stacks/Icons/
+/Branding/Play-Stacks/Icons/*
+!/Branding/Play-Stacks/Icons/B-Motion.png
+
+!/Branding/Interface-Mockups/
+/Branding/Interface-Mockups/*
+!/Branding/Interface-Mockups/B-Motion-Shared-Navigation.png
+!/Branding/Interface-Mockups/Screens/
+/Branding/Interface-Mockups/Screens/*
+!/Branding/Interface-Mockups/Screens/B-Motion-Audio-Equalizer.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Audio-Files-Left-Playlist.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Audio-Full-Playlists.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Audio-Playlists.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Audio-Queue.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Compact-Audio.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Files-Views.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Home-Recents.png
+!/Branding/Interface-Mockups/Screens/B-Motion-Options-Files-Home.png
