@@ -1,6 +1,6 @@
 # RAVE MP · First release
 
-**Status** — [Milestone A is ready for local review](docs/Milestone-A.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
+**Status** — [Milestone A.1 is ready for local review](docs/Milestone-A1.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
 
 ## Confirmed requirements
 
@@ -8,7 +8,8 @@
 - Release RAVE MP software under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Make official Windows builds available at no charge and publish the corresponding source code. Keep the name, logo and app icon under [separate branding terms](BRANDING.md) so users can distinguish official releases from forks.
 - One Windows app handles images, videos, and audio. **Previous and Next stay in the active category**, regardless of how the user invokes them.
 - Users can switch directly between **Home, Audio, Video and Images**. Leaving a section pauses playback and keeps the current position. All four sections share a visual design and navigation, with dedicated controls for each media type.
-- Audio, Video and Images share a built-in [Files panel](#files-panel). File listings and search results show only supported files for the active viewer.
+- Use the smaller interface scale and [Hybrid Home](#hybrid-home). Remember the last Home Files panel state across restarts.
+- Home can browse all supported media together. Audio, Video and Images share the [Files panel](#files-panel) and limit listings and search results to the active viewer.
 - Remember the last Files display mode independently for each viewer across restarts. Provide List, Details and Thumbnails in all three.
 - In one Options window, let users choose a home folder and startup behavior for each viewer, change its display mode and toggle recent files on the Home screen.
 - Image browsing supports including or excluding formats such as JPEG and PNG. By default, images of different formats belong together.
@@ -18,6 +19,22 @@
 - Users can change the default shortcuts and assign two inputs to one action. For example, Space and a left-click on the video can both control Play/Pause.
 - Make image filter persistence, video navigation behavior, video arrow keys, frame-step repeat and folder boundaries configurable.
 - Keep original files intact. Leave library management for later.
+
+## Hybrid Home
+
+**[C · Hybrid](Branding/Interface-Mockups/Home-Compact/C-Hybrid.png)** is the approved design. Use the space beneath the shared header for pinned folders, Continue, Open file, Open folder and a mixed-media browser. This gives Home a purpose even when recent history is disabled. The earlier centered-logo Home remains a record of Milestone A.
+
+| Files state | Reference | What the user sees |
+|---|---|---|
+| Collapsed | [A · Dashboard](Branding/Interface-Mockups/Home-Compact/A-Dashboard.png) | The dashboard has the available space. Keep a visible control to reopen Files. |
+| Expanded | C · Hybrid | The dashboard stays above Files. Browse folders, search and choose media in the lower panel. |
+| Maximized | [B · Media Explorer](Branding/Interface-Mockups/Home-Compact/B-Media-Explorer.png) | Files fills the Home content area with the folder tree and file view. Keep the shared header and a way to restore the split layout. |
+
+Restore the last state when returning to Home and after relaunch. Maximizing Files leaves the Windows window size and fullscreen state alone. Keep this preference independent of each viewer's List, Details or Thumbnails setting and the recent-files toggle. **First launch** uses Expanded so both the dashboard and browser are discoverable.
+
+Keep the folder, search, selection and scroll position when changing panel states within a session. Opening an item in Home's browser takes it to the corresponding viewer, where Previous and Next stay in that category.
+
+**Review check** — Try each state, visit a viewer, return to Home and restart. Confirm the state is restored even with history off. Check that maximizing Files never resizes the outer window.
 
 ## Options → Files & Home
 
@@ -93,7 +110,8 @@ Use the section switcher or open a file to change categories. Previous and Next 
 ## How the window should feel
 
 - Use a charcoal background, white controls, cobalt blue `#2D4EFA` for primary actions and ice cyan `#59E5FF` for progress and focus. Keep the artwork free of color overlays.
-- Use the full Motion logo on Home. Keep the small logo on the left of the title bar, section navigation in the center, and settings and standard Windows controls on the right. Preserve dragging, snapping and resizing. On narrow windows, collapse section labels into an accessible menu showing the active section.
+- Target a 960 × 575 logical-pixel starting window, about 15% smaller than the prototype. Use a 44 px header, 16 px navigation text and 22 px navigation icons as starting measurements. Keep Windows display scaling active.
+- Keep the small Motion logo on the left of the title bar, section navigation in the center, and settings and standard Windows controls on the right. Preserve dragging, snapping and resizing. On narrow windows, collapse section labels into an accessible menu showing the active section.
 - Keep the viewing area stable when controls appear or disappear. Preserve aspect ratio. Fit the whole picture by default and center small photos at their natural size.
 - In a normal window, keep navigation and basic tools easy to find. In fullscreen, hide the title bar and fade controls after about two seconds of inactivity. Keep them visible while focused, hovered, dragging, or using a menu.
 - Put less common actions under **More**. On narrow windows, move secondary actions there first. Keep essential controls accessible by keyboard, use visible focus, and show shortcuts in tooltips.
@@ -102,7 +120,7 @@ Use the section switcher or open a file to change categories. Previous and Next 
 
 | View | Main controls and content | Secondary actions |
 |---|---|---|
-| [Home](#recent-files-on-home) | Open file, Open folder, drag and drop | Optional local history with a Clear action |
+| [Home](#hybrid-home) | Pinned folders, Continue, Open file, Open folder, drag and drop, mixed-media Files | Three Files states and [optional local history](#recent-files-on-home) |
 | [Images](#image-formats) | Previous and next image, filtered position, format filter, Fit, 100%, zoom, drag to pan, fullscreen | Browse images, temporary rotation, dimensions, file size and location |
 | [Video](#video-inspection-and-speed) | Timeline, time, Play/Pause, ten-second skips, frame steps when paused, speed, previous and next video, volume and fullscreen | Browse videos, subtitle selection, audio track selection and file info |
 | [Audio](#full-and-compact-audio) | Embedded cover, title, artist, album, spectrum, timeline, Play/Pause, volume and track navigation | Browse audio files, switch layouts, manage the queue and playlists, adjust the equalizer, repeat, shuffle and pin |
@@ -213,7 +231,7 @@ The **Queue** is the current playback order. **Playlists** are named lists saved
 |---|---|
 | Launch without a file | Show Home. Keep recent files off by default and allow local history if enabled. |
 | Open a file directly | Activate its section in the same window, pausing any other section first. Play the chosen video or audio with the current volume and mute setting. |
-| Open a folder from Home | If it contains one category, open it directly. For a mixed folder, offer Images, Video and Audio with counts. Show only categories present. Sort naturally by filename, such as 2 before 10. Ignore subfolders when counting files. |
+| Open a folder from Home | In A.1, show all supported categories together in Files, expanding it if collapsed. Sort naturally by filename. Opening an item selects its viewer. |
 | Enter a folder in Files | Stay in the active viewer and show its eligible files and subfolders. Never prompt for a different media category. |
 | Browse images | Move only among matching images. Preload adjacent matching images and reset zoom and pan for each new one. |
 | Browse videos | Move only among videos. Apply the selected playback behavior in either direction. With the default, treat an ended video as paused. Opening a file directly is separate from Previous and Next. |
@@ -291,6 +309,8 @@ When a slider or menu has keyboard focus, its own controls take priority. Never 
 
 **Milestone A** establishes the native Windows interface, Home, shared navigation and local selection. Compare the [reference](Branding/Interface-Mockups/B-Motion-Shared-Navigation.png) with the release build and review [startup, memory and rendering results](docs/Milestone-A.md) before extending the prototype.
 
+**[Milestone A.1](docs/Milestone-A1.md)** introduces the smaller scale, Hybrid Home, persistent Files states and a shared browser. Continue reopens selections until playback and actual position tracking are available.
+
 **Milestone B** will test GStreamer video playback, controls over video and accurate stepping. **Milestone C** will test image browsing. **Milestone D** will test shared audio playback across the two layouts. The trials below describe those later stages.
 
 Keep Slint responsible for layout and input. Let Rust own navigation, session state and commands. Keep GStreamer playback, video presentation and background image decoding in separate modules. This lets us change how frames reach the window without rewriting the controls.
@@ -302,7 +322,7 @@ Keep Slint responsible for layout and input. Let Rust own navigation, session st
 | Audio continuity and visual fidelity | Toggle between full and [compact Audio](#compact-audio-player) during playback. Switch to Home, then return. | Check for gaps, resets or position loss. Returning from Home must stay paused. Compare screenshots at 100%, 125%, 150% and 200% scaling and record any untested scales. |
 | Image browsing | Rapidly browse a mixed folder of large images and other media. Prefetch adjacent images within a memory budget. | Verify that only images open, old requests never replace newer selections, and the UI remains responsive. Measure first display, cached navigation and peak memory. |
 
-Review a local release build, screenshot comparisons and a short results table listing the test hardware, files, measurements and unresolved issues. Defer full Files, playlist, equalizer and Options interfaces and the installer until the core interactions are proven.
+Review a local release build, screenshot comparisons and a short results table listing the test hardware, files, measurements and unresolved issues. Defer advanced Files preferences, playlist, equalizer and Options interfaces and the installer until the core interactions are proven.
 
 ## Delivery order
 
@@ -325,6 +345,6 @@ Before distributing a Windows build, check the licenses of bundled libraries, me
 
 ## Decisions to discuss first
 
-1. When opening a mixed folder directly, should the viewer ask which category to show or reuse the last category?
+1. Should folders opened directly from Windows also use the Home browser, or offer a choice of media categories?
 2. Should playback speed reset per video or carry over to the next one?
 3. How should the window resize, and should the controls stay visible, fade away, or offer a pin?

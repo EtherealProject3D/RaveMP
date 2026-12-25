@@ -1,0 +1,60 @@
+import { ScrollView } from "std-widgets.slint";
+import { Library } from "library.slint";
+import { Theme } from "controls.slint";
+
+component Place inherits Rectangle {
+    in property <string> label;
+    in property <string> group;
+    in property <int> index;
+    height: 30px;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => {if !Library.blocked { Library.go(group,index); }}
+    background: tap.has-hover || focus.has-focus ? #172c47 : transparent;
+    border-radius: 4px;
+    Image { x: 7px; width: 17px; height: 17px;
+        source: root.group == "drive" ? @image-url("icons/drive.svg") : @image-url("icons/folder.svg");
+        colorize: root.group == "drive" ? Theme.ink : Theme.accent; }
+    Text { x: 33px; width: root.width - 41px; text: root.label; color: Theme.ink;
+        overflow: elide; font-size: 13px; }
+    focus := FocusScope {
+        enabled: !Library.blocked;
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == " " { Library.go(root.group,root.index); return accept; }
+            return reject;
+        }
+    }
+    tap := TouchArea {
+        enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+        clicked => {Library.go(root.group,root.index);}
+    }
+}
+component Heading inherits Text {
+    height: 30px; font-size: 13px; font-weight: 600; color: #d2ddef;
+    vertical-alignment: center;
+}
+export component Places inherits Rectangle {
+    in property <bool> full;
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.rule; }
+    property <int> pins: full ? Library.pins.length + 1 : 0;
+    property <int> dirs: Library.folders.length > 0 ? Library.folders.length + 1 : 0;
+    ScrollView {
+        width: root.width - 1px; height: root.height; content-width: self.width;
+        content-height: max(self.height,(root.pins + root.dirs + Library.drives.length + 1) * 30px);
+        if root.full: Heading { x: 6px; y: 0px; text: "Pinned"; }
+        for i in max(0,root.pins - 1): Place {
+            x: 0px; y: (1+i)*30px; width: root.width - 12px;
+            label: Library.pins[i]; group: "pin"; index: i;
+        }
+        if root.dirs > 0: Heading { x: 6px; y: root.pins * 30px; text: "Folders"; }
+        for name[i] in Library.folders: Place {
+            x: 0px; y: (root.pins + 1+i)*30px; width: root.width - 12px;
+            label: name; group: "folder"; index: i;
+        }
+        Heading { x: 6px; y: (root.pins+root.dirs)*30px; text: "This PC"; }
+        for name[i] in Library.drives: Place {
+            x: 0px; y: (root.pins+root.dirs+1+i)*30px; width: root.width - 12px;
+            label: name; group: "drive"; index: i;
+        }
+    }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0 · Milestone A.1 · Local prototype
+
+- Adopted a 960 × 575 starting window and 44 px shared header.
+- Added Hybrid Home with three persistent Files states, pinned folders, Continue and optional local recent files.
+- Replaced folder counts with an interactive browser, path navigation, search, category filters and Windows thumbnails. Each section remembers its own Thumbnails, List or Details view.
+- Added tests for navigation, file routing, settings and history. See the [A.1 review](docs/Milestone-A1.md) for measurements and limits.
+
 ## 0.0.1 · Milestone A · Local prototype
 
 - Added the Windows application with the B — Motion logo, icon, Home screen and shared navigation in Rust and Slint.

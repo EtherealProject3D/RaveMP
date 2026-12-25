@@ -1,6 +1,9 @@
 use crate::{
-    MainWindow,
-    selection::{self, Section, Session},
+    Library, MainWindow,
+    browser::Move,
+    navigation::open,
+    selection::Section,
+    state::{Session, State},
 };
 use slint::{
     ComponentHandle,
@@ -12,67 +15,25 @@ use slint::{
         },
     },
 };
-use std::{cell::RefCell, path::PathBuf, rc::Rc};
+use std::{cell::RefCell, rc::Rc};
 
-#[derive(Default)]
-struct Controller {
-    session: Session,
-    request: u64,
-}
-
-impl Controller {
-    fn show(&self, ui: &MainWindow) {
-        let section = self.session.active;
-        ui.set_current(section as i32);
-        ui.set_summary(self.session.messages[section as usize].as_str().into());
-    }
-
-    fn navigate(&mut self, ui: &MainWindow, section: Section) {
-        self.request += 1;
-        self.session.visit(section);
-        self.show(ui);
-    }
-}
-
-type State = Rc<RefCell<Controller>>;
-
-fn select(ui: &MainWindow, state: State, path: PathBuf) {
-    let (section, request) = {
-        let mut model = state.borrow_mut();
-        model.request += 1;
-        (model.session.active, model.request)
-    };
-    ui.set_summary("Reading selection…".into());
-    let weak = ui.as_weak();
-    let (sender, receiver) = futures_channel::oneshot::channel();
-    std::thread::spawn(move || {
-        let _ = sender.send(selection::inspect(&path, section));
-    });
-    // Wake the UI only when the worker finishes. Ignore stale results.
-    let _task = slint::spawn_local(async move {
-        let result = receiver
-            .await
-            .unwrap_or_else(|_| Err("Couldn't read this selection.".into()));
-        let Some(ui) = weak.upgrade() else { return };
-        let mut model = state.borrow_mut();
-        if model.request != request {
-            return;
-        }
-        model.session.accept(result);
-        model.show(&ui);
-    });
-}
-
-fn pick(ui: &MainWindow, state: State, folder: bool) {
-    let section = state.borrow().session.active;
+fn pick(ui: &MainWindow, state: State, mode: i32) {
+    let section = state.borrow().active;
     let mut dialog = ui
         .window()
         .with_winit_window(|w| rfd::AsyncFileDialog::new().set_parent(w))
         .unwrap_or_default();
     let weak = ui.as_weak();
     let _task = slint::spawn_local(async move {
-        let selected = if folder {
-            dialog.set_title("Open folder").pick_folder().await
+        let selected = if mode != 0 {
+            dialog
+                .set_title(if mode == 2 {
+                    "Pin a folder"
+                } else {
+                    "Open folder"
+                })
+                .pick_folder()
+                .await
         } else {
             if section == Section::Home {
                 let media: Vec<_> = Section::ALL
@@ -90,30 +51,148 @@ fn pick(ui: &MainWindow, state: State, folder: bool) {
             dialog.add_filter("All files", &["*"]).pick_file().await
         };
         if let (Some(file), Some(ui)) = (selected, weak.upgrade()) {
-            select(&ui, state, file.path().to_owned());
+            let path = file.path().to_owned();
+            if mode == 2 {
+                let mut s = state.borrow_mut();
+                if !s.prefs.pins.contains(&path) {
+                    s.prefs.pins.insert(0, path);
+                    s.dashboard(&ui);
+                    s.save();
+                }
+            } else {
+                open(&ui, state, path, Move::Visit);
+            }
         }
     });
 }
 
 pub fn bind(ui: &MainWindow) {
-    let state = State::default();
-    let model = state.clone();
-    let weak = ui.as_weak();
-    ui.on_navigate(move |i| {
-        if let (Some(ui), Some(section)) = (weak.upgrade(), Section::ALL.get(i as usize)) {
-            model.borrow_mut().navigate(&ui, *section);
+    let mut session = Session::new(ui);
+    session.show(ui);
+    session.dashboard(ui);
+    let state = Rc::new(RefCell::new(session));
+    let lib = ui.global::<Library>();
+    // Every callback owns only a weak window reference.
+    macro_rules! bind {
+        ($target:ident.$event:ident, |$ui:ident,$state:ident $(,$arg:ident)*| $body:block) => {{
+            let weak=ui.as_weak();
+            let model=state.clone();
+            $target.$event(move|$($arg),*| {
+                if let Some($ui)=weak.upgrade(){
+                    let $state=model.clone();
+                    $body
+                }
+            });
+        }};
+    }
+    bind!(ui.on_navigate, |ui, state, index| {
+        if let Some(&section) = Section::ALL.get(index as usize) {
+            state.borrow_mut().switch(&ui, section);
         }
     });
-    let model = state.clone();
+    bind!(ui.on_pick, |ui, state, folder| {
+        pick(&ui, state, i32::from(folder));
+    });
+    bind!(lib.on_pick, |ui, state, mode| {
+        pick(&ui, state, mode);
+    });
+    bind!(lib.on_resize_panel, |ui, state, panel| {
+        state.borrow_mut().panel(&ui, panel);
+    });
+    bind!(lib.on_toggle_pin, |ui, state| {
+        let mut s = state.borrow_mut();
+        let path = s.current().path.clone();
+        if path.as_os_str().is_empty() {
+            return;
+        }
+        if s.prefs.pins.contains(&path) {
+            s.prefs.pins.retain(|p| p != &path);
+        } else {
+            s.prefs.pins.insert(0, path);
+        }
+        s.dashboard(&ui);
+        s.save();
+    });
+    bind!(lib.on_go, |ui, state, action, index| {
+        let dest = state.borrow().destination(&action, index as usize);
+        if let Some((path, movement)) = dest {
+            open(&ui, state, path, movement);
+        }
+    });
+    bind!(lib.on_choose, |ui, state, index| {
+        let mut s = state.borrow_mut();
+        if let Some(item) = s.visible.get(index as usize) {
+            let path = item.path.clone();
+            s.current().selected = Some(path);
+            s.current().message.clear();
+            ui.global::<Library>().set_message("".into());
+            ui.global::<Library>().set_selected(index);
+        }
+    });
+    bind!(lib.on_search, |ui, state, q| {
+        let mut s = state.borrow_mut();
+        let b = s.current();
+        b.query = q.to_string();
+        b.offset = 0.;
+        b.message.clear();
+        s.show(&ui);
+    });
+    bind!(lib.on_change_view, |ui, state, view| {
+        let mut s = state.borrow_mut();
+        let section = s.active as usize;
+        s.current().view = view;
+        s.current().offset = 0.;
+        s.prefs.views[section] = view;
+        s.show(&ui);
+        let lib = ui.global::<Library>();
+        lib.set_reveal_selection(lib.get_reveal_selection().wrapping_add(1));
+        s.save();
+    });
+    bind!(lib.on_filter_files, |ui, state, index| {
+        let mut s = state.borrow_mut();
+        s.current().filter = Section::ALL[index as usize];
+        s.current().offset = 0.;
+        s.show(&ui);
+    });
+    bind!(lib.on_unpin, |ui, state, index| {
+        let mut s = state.borrow_mut();
+        if (index as usize) < s.prefs.pins.len() {
+            s.prefs.pins.remove(index as usize);
+            s.dashboard(&ui);
+            s.save();
+        }
+    });
+    bind!(lib.on_history, |ui, state, enabled| {
+        let mut s = state.borrow_mut();
+        s.prefs.recent_enabled = enabled;
+        s.dashboard(&ui);
+        s.save();
+    });
+    bind!(lib.on_clear_history, |ui, state| {
+        let mut s = state.borrow_mut();
+        s.prefs.recent.clear();
+        s.resume.clear();
+        s.dashboard(&ui);
+        s.save();
+    });
+    bind!(lib.on_recent_filter, |ui, state, filter| {
+        let mut s = state.borrow_mut();
+        s.recent_filter = Section::ALL[filter as usize];
+        s.dashboard(&ui);
+    });
     let weak = ui.as_weak();
-    ui.on_pick(move |folder| {
+    lib.on_dismiss(move || {
         if let Some(ui) = weak.upgrade() {
-            pick(&ui, model.clone(), folder);
+            ui.global::<Library>().set_warning("".into());
         }
     });
     if let Some(path) = std::env::args_os().nth(1) {
-        select(ui, state.clone(), path.into());
+        open(ui, state.clone(), path.into(), Move::Visit);
     }
+    inputs(ui, state);
+}
+
+fn inputs(ui: &MainWindow, state: State) {
     let mut modifiers = ModifiersState::empty();
     let mut drop_pending = false;
     let weak = ui.as_weak();
@@ -136,7 +215,7 @@ pub fn bind(ui: &MainWindow) {
                 // Windows emits one event per path. Only inspect the first
                 // path of a drag so a large drop cannot spawn a thread per item.
                 if std::mem::take(&mut drop_pending) && !ui.get_show_options() {
-                    select(&ui, state.clone(), path.clone());
+                    open(&ui, state.clone(), path.clone(), Move::Visit);
                 }
             }
             WindowEvent::KeyboardInput { event, .. }
@@ -145,6 +224,14 @@ pub fn bind(ui: &MainWindow) {
                 match &event.logical_key {
                     Key::Named(NamedKey::Escape) if ui.get_show_options() => {
                         ui.set_show_options(false)
+                    }
+                    Key::Named(NamedKey::F5) if !ui.get_show_options() => {
+                        ui.global::<Library>().invoke_go("refresh".into(), 0)
+                    }
+                    Key::Named(NamedKey::Escape)
+                        if !ui.global::<Library>().get_warning().is_empty() =>
+                    {
+                        ui.global::<Library>().invoke_dismiss()
                     }
                     Key::Named(NamedKey::Escape) if window.is_fullscreen() => {
                         window.set_fullscreen(false)

@@ -1,4 +1,4 @@
-use image::{ImageBuffer, Rgb, imageops::FilterType};
+use image::imageops::FilterType;
 use std::{env, error::Error, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -43,31 +43,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             .set_icon(ico.to_str().unwrap())
             .compile()?;
     }
-    backdrop().save(out.join("horizon.png"))?;
     let config = slint_build::CompilerConfiguration::new()
         .with_include_paths(vec![out])
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
     slint_build::compile_with_config("../../ui/app.slint", config)?;
     Ok(())
-}
-
-// A static light sweep. Resizing stretches this texture without per-frame CPU work.
-fn backdrop() -> image::RgbImage {
-    ImageBuffer::from_fn(1600, 900, |x, y| {
-        let x = x as f32 / 1599.0;
-        let y = y as f32 / 899.0;
-        let edge = (2.0 * x - 1.0).abs();
-        let side = if x < 0.5 { 0.24 } else { 1.0 };
-        let arc = 0.64 - (0.23 + 0.09 * x) * edge.powi(4);
-        let beam = |offset: f32, width: f32| (-((y - arc - offset) / width).powi(2)).exp();
-        let glow = edge.powi(3)
-            * side
-            * (0.46 * beam(0.0, 0.065) + 0.65 * beam(0.0, 0.003) + 0.91 * beam(0.048, 0.021));
-        let haze = (edge * edge + 0.15) * beam(-0.035, 0.34);
-        Rgb([
-            3,
-            (8.0 + 10.0 * haze + 79.0 * glow) as u8,
-            (20.0 + 40.0 * haze + 186.0 * glow) as u8,
-        ])
-    })
 }

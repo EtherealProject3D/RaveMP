@@ -1,0 +1,84 @@
+import { Theme } from "controls.slint";
+import { Library, Tile } from "library.slint";
+
+export component Preview inherits Rectangle {
+    in property <Tile> item;
+    in property <bool> selected;
+    in property <bool> hot;
+    border-radius: 6px;
+    clip: true;
+    background: root.item.label == "Pictures" ? @linear-gradient(135deg,#12364b,#0a1a35) :
+        root.item.label == "Music" ? @linear-gradient(135deg,#30285b,#101735) :
+        root.item.label == "Videos" ? @linear-gradient(135deg,#1a3371,#101c3d) :
+        @linear-gradient(145deg, #173458, #0d192d 65%, #17213d);
+    if item.art.width > 0: Image {
+        source: root.item.art; width: parent.width; height: parent.height;
+        image-fit: cover; accessible-role: none;
+    }
+    if item.art.width == 0: Image {
+        source: root.item.kind == 1 || root.item.label == "Music" ? @image-url("icons/audio.svg") :
+            root.item.kind == 2 || root.item.label == "Videos" ? @image-url("icons/video.svg") :
+            root.item.kind == 3 || root.item.label == "Pictures" ? @image-url("icons/images.svg") :
+            root.item.label == "Desktop" ? @image-url("icons/pc.svg") :
+            root.item.label == "Documents" ? @image-url("icons/file.svg") :
+            root.item.label == "Downloads" ? @image-url("icons/download.svg") : @image-url("icons/folder.svg");
+        width: min(34px,parent.height * 0.5); height: self.width;
+        colorize: Theme.accent; accessible-role: none;
+    }
+    if item.kind == 2 || item.kind == 1: Rectangle {
+        x: parent.width - 28px; y: 5px; width: 23px; height: 20px;
+        border-radius: 4px; background: #020612d0;
+        Image { source: root.item.kind == 1 ? @image-url("icons/audio.svg") : @image-url("icons/video.svg");
+            width: 15px; height: 15px; colorize: Theme.ink; }
+    }
+    Rectangle {
+        border-radius: 6px; border-width: root.selected ? 2px : 1px;
+        border-color: root.selected ? Theme.accent : root.hot ? #bbdeff : #ffffff15;
+    }
+}
+
+export component TileView inherits Rectangle {
+    in property <Tile> item;
+    in property <bool> selected;
+    in property <bool> grid;
+    in property <bool> details;
+    callback choose();
+    callback open();
+    accessible-role: button;
+    accessible-label: item.label;
+    accessible-action-default => { if !Library.blocked { root.open(); } }
+    border-radius: 5px;
+    background: !grid && selected ? #153756 : !grid && touch.has-hover ? #18253b : transparent;
+    if grid: Preview {
+        y: 0px; width: root.width; height: root.height - 25px;
+        item: root.item; selected: root.selected; hot: touch.has-hover;
+    }
+    if !grid: Image {
+        x: 8px; width: 18px; height: 18px; colorize: Theme.accent;
+        source: root.item.kind == 1 ? @image-url("icons/audio.svg") :
+            root.item.kind == 2 ? @image-url("icons/video.svg") :
+            root.item.kind == 3 ? @image-url("icons/images.svg") : @image-url("icons/folder.svg");
+    }
+    Text {
+        x: root.grid ? 1px : 34px;
+        y: root.grid ? root.height - 24px : 0px;
+        height: root.grid ? 21px : parent.height;
+        width: parent.width - self.x - (root.details ? 164px : 3px);
+        text: root.item.label; color: root.selected ? Theme.accent : Theme.ink;
+        font-size: 13px; overflow: elide; vertical-alignment: center;
+    }
+    if details: Text {
+        x: parent.width - 157px; width: 76px;
+        text: ["Folder","Audio","Video","Image"][root.item.kind];
+        font-size: 12px; color: #a9b8ce;
+    }
+    if details: Text {
+        x: parent.width - 86px; width: 76px; horizontal-alignment: right;
+        text: root.item.detail; font-size: 12px; color: #a9b8ce;
+    }
+    touch := TouchArea {
+        enabled: !Library.blocked;
+        clicked => { root.choose(); }
+        double-clicked => { root.open(); }
+    }
+}

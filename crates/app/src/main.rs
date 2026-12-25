@@ -1,10 +1,16 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod browser;
 mod chrome;
 mod controller;
+mod navigation;
+mod preferences;
 #[cfg(feature = "review")]
 mod review;
 mod selection;
+mod state;
+mod thumbnails;
+mod tiles;
 
 slint::include_modules!();
 use slint::ComponentHandle;
@@ -40,7 +46,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(ui) = weak.upgrade()
             && let Err(error) = chrome::install(&ui).await
         {
-            ui.set_summary(format!("Window controls unavailable · {error}").into());
+            ui.global::<Library>()
+                .set_warning(format!("Window controls unavailable · {error}").into());
         }
     })?;
     ui.run()?;

@@ -4,8 +4,8 @@ export global Theme {
     out property <color> ink: #f7faff;
     out property <color> panel: #080d18;
     out property <color> rule: #303849;
-    out property <length> title-height: 52px;
-    out property <length> caption-width: 45px;
+    out property <length> title-height: 44px;
+    out property <length> caption-width: 39px;
 }
 
 export component Action inherits Rectangle {
@@ -18,19 +18,21 @@ export component Action inherits Rectangle {
     in property <bool> danger;
     in property <bool> interactive: true;
     in property <bool> system-hover;
-    in property <length> type-size: 17px;
-    in property <length> glyph-size: 22px;
-    in property <length> gap: 11px;
+    in property <length> type-size: 14px;
+    in property <length> glyph-size: 18px;
+    in property <length> gap: 8px;
+    in property <int> type-weight: active ? 700 : 500;
+    in property <bool> quiet;
     callback invoked();
     accessible-role: button;
     accessible-label: label;
     accessible-enabled: interactive;
     accessible-action-default => { if (root.interactive) { root.invoked(); } }
     forward-focus: focus;
-    property <bool> hot: pointer.has-hover || system-hover;
-    border-radius: primary || outlined ? 8px : 0px;
-    border-width: focus.has-focus ? 2px : outlined ? 1.4px : 0px;
-    border-color: focus.has-focus ? Theme.accent : hot ? #fff : #d1d9e6;
+    out property <bool> hot: pointer.has-hover || system-hover;
+    border-radius: primary || outlined ? 5px : 4px;
+    border-width: focus.has-focus ? 2px : outlined ? 1px : 0px;
+    border-color: focus.has-focus ? Theme.accent : hot ? #fff : #8593a9;
     background: danger && hot ? #c42b42 :
         primary ? (pointer.pressed ? #103ed1 : hot ? #306bff : Theme.primary) :
         pointer.pressed ? #26374f : hot ? #ffffff14 : transparent;
@@ -55,15 +57,15 @@ export component Action inherits Rectangle {
                 source: root.glyph;
                 width: parent.width;
                 height: root.glyph-size;
-                colorize: Theme.ink;
+                colorize: root.quiet ? #60728b : root.active ? Theme.accent : Theme.ink;
                 accessible-role: none;
             }
         }
         if !root.icon-only: Text {
             text: root.label;
             font-size: root.type-size;
-            font-weight: root.active ? 700 : 500;
-            color: Theme.ink;
+            font-weight: root.type-weight;
+            color: root.active ? Theme.accent : Theme.ink;
             vertical-alignment: center;
             accessible-role: none;
         }

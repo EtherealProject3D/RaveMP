@@ -1,0 +1,61 @@
+import { ScrollView } from "std-widgets.slint";
+import { Library } from "library.slint";
+import { TileView } from "tiles.slint";
+
+export component FileGrid inherits Rectangle {
+    property <bool> thumbnails: Library.view == 0;
+    property <int> columns: thumbnails ? max(1, floor(self.width/(Library.thumb-size * 1px))) : 1;
+    property <length> step: (self.width - 6px)/columns;
+    property <length> row-height: thumbnails ? min(max(self.height,90px),clamp((step - 12px) * 0.49,64px,142px) + 26px) : 32px;
+    property <int> reveal-request: Library.reveal-selection;
+    changed reveal-request => { root.reveal(); }
+    property <int> first: max(0,floor(-scroll.content-y / row-height)) * columns;
+    property <int> count: min(max(0,Library.files.length - first), (ceil(self.height/row-height)+1)*columns);
+    function move(delta:int) {
+        if Library.files.length == 0 {return;}
+        Library.choose(max(0,min(Library.files.length - 1,Library.selected < 0 ? 0 : Library.selected + delta)));
+        root.reveal();
+    }
+    public function reveal() {
+        if Library.selected >= 0 {
+            scroll.content-y = min(0px,clamp(scroll.content-y,
+                -floor(Library.selected / root.columns) * root.row-height,
+                scroll.height - (floor(Library.selected / root.columns)+1) * root.row-height));
+        }
+    }
+    focus := FocusScope {
+        enabled: !Library.blocked;
+        key-pressed(event) => {
+            if event.text == Key.RightArrow {root.move(1); return accept;}
+            if event.text == Key.LeftArrow {root.move(-1); return accept;}
+            if event.text == Key.DownArrow {root.move(root.columns); return accept;}
+            if event.text == Key.UpArrow {root.move(-root.columns); return accept;}
+            if event.text == Key.Return && Library.selected >= 0 {
+                Library.go("file",Library.selected); return accept;
+            }
+            return reject;
+        }
+    }
+    scroll := ScrollView {
+        width: parent.width; height: parent.height;
+        content-width: self.width;
+        content-height: max(self.height,ceil(Library.files.length/root.columns)*root.row-height);
+        content-y <=> Library.offset;
+        for i in root.count: TileView {
+            property <int> pos: root.first + i;
+            item: Library.files[pos];
+            x: mod(i,root.columns)*root.step;
+            y: floor(pos/root.columns)*root.row-height;
+            width: root.step - 11px; height: root.row-height;
+            grid: root.thumbnails; details: Library.view == 2;
+            selected: pos == Library.selected;
+            choose => { focus.focus(); Library.choose(self.pos); }
+            open => {Library.go("file",self.pos);}
+        }
+    }
+    if Library.files.length == 0: Text {
+        text: Library.busy ? "Reading folder…" : Library.query != "" || Library.filter != 0 ?
+            "No matching files" : Library.folders.length > 0 ? "Choose a subfolder on the left" : "No supported files in this folder";
+        color: #b4c4da; font-size: 14px; horizontal-alignment: center; vertical-alignment: center;
+    }
+}

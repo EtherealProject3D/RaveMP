@@ -1,0 +1,138 @@
+use crate::{
+    Library, MainWindow,
+    browser::{self, Listing, Move},
+    selection::Section,
+    state::{State, places},
+};
+use slint::ComponentHandle;
+use std::path::PathBuf;
+
+struct Target {
+    section: Section,
+    folder: PathBuf,
+    listing: Listing,
+    file: Option<PathBuf>,
+}
+fn resolve(path: PathBuf, section: Section, shortcuts: Vec<PathBuf>) -> Result<Target, String> {
+    if path.as_os_str().is_empty() {
+        return Ok(Target {
+            section,
+            folder: path,
+            listing: places(&shortcuts),
+            file: None,
+        });
+    }
+    let path = std::path::absolute(path).map_err(|_| "Invalid path.")?;
+    let meta = path
+        .metadata()
+        .map_err(|_| format!("Cannot access {}.", browser::title(&path)))?;
+    if meta.is_dir() {
+        return Ok(Target {
+            section,
+            listing: browser::scan(&path, section)?,
+            folder: path,
+            file: None,
+        });
+    }
+    let section = Section::classify(&path).ok_or("Choose an audio, video or image file.")?;
+    let folder = path.parent().ok_or("Missing parent folder.")?.to_owned();
+    Ok(Target {
+        section,
+        listing: browser::scan(&folder, section)?,
+        folder,
+        file: Some(path),
+    })
+}
+
+pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
+    let (section, serial, shortcuts) = {
+        let mut s = state.borrow_mut();
+        s.serial += 1;
+        let serial = s.serial;
+        let lib = ui.global::<Library>();
+        lib.set_warning("".into());
+        lib.set_busy(true);
+        let b = s.current();
+        b.request = serial;
+        b.loading = true;
+        b.offset = lib.get_offset();
+        (s.active, serial, s.shortcuts.clone())
+    };
+    let weak = ui.as_weak();
+    let (tx, rx) = futures_channel::oneshot::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(resolve(path, section, shortcuts));
+    });
+    let _task = slint::spawn_local(async move {
+        let result = rx
+            .await
+            .unwrap_or_else(|_| Err("Reading the folder failed.".into()));
+        let Some(ui) = weak.upgrade() else { return };
+        let lib = ui.global::<Library>();
+        let mut s = state.borrow_mut();
+        let origin = &mut s.browsers[section as usize];
+        if origin.request != serial {
+            return;
+        }
+        origin.loading = false;
+        if s.active != section {
+            return;
+        }
+        lib.set_busy(false);
+        let target = match result {
+            Ok(t) => t,
+            Err(e) => {
+                lib.set_warning(e.into());
+                return;
+            }
+        };
+        if target.file.is_none() && s.active == Section::Home && s.prefs.panel == 0 {
+            s.panel(&ui, 1);
+        }
+        if target.folder.as_os_str().is_empty() {
+            s.drives = browser::drives();
+        }
+        let b = &mut s.browsers[target.section as usize];
+        b.request = serial;
+        b.loading = false;
+        b.install(target.folder, target.listing, action);
+        let reveal = target.file.is_some();
+        if let Some(file) = target.file {
+            b.message = format!(
+                "{}   ·   Selected   ·   Media playback and viewing coming soon",
+                browser::title(&file)
+            );
+            b.selected = Some(file.clone());
+            s.remember(&ui, file);
+        }
+        if s.active == target.section {
+            s.show(&ui);
+        } else {
+            s.switch(&ui, target.section);
+        }
+        if reveal {
+            lib.set_reveal_selection(lib.get_reveal_selection().wrapping_add(1));
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn opening_a_file_routes_to_matching_viewer() {
+        let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../Branding/Play-Stacks/B.png")
+            .canonicalize()
+            .unwrap();
+        let t = resolve(p.clone(), Section::Home, vec![]).unwrap();
+        assert_eq!(t.section, Section::Images);
+        assert_eq!(t.file, Some(p));
+        assert!(t.listing.files.iter().all(|e| e.kind == Section::Images));
+    }
+    #[test]
+    fn unsupported_and_missing_paths_return_errors() {
+        assert!(resolve("Cargo.toml".into(), Section::Home, vec![]).is_err());
+        assert!(resolve("missing-test-file.mp4".into(), Section::Home, vec![]).is_err());
+    }
+}

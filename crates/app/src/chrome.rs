@@ -164,19 +164,19 @@ mod tests {
     #[test]
     fn caption_respects_navigation_buttons_and_resize_edges() {
         let mut f = Frame {
-            width: 1120.,
-            height: 670.,
-            title: 48.,
-            button: 45.,
-            nav: 308.0..812.0,
+            width: 960.,
+            height: 575.,
+            title: 44.,
+            button: 39.,
+            nav: 248.0..712.0,
             maximized: false,
         };
         for (x, y, hit) in [
             (12., 24., HTCAPTION),
             (410., 25., HTCLIENT),
-            (1050., 26., HTMAXBUTTON),
-            (1100., 22., HTCLIENT),
-            (1118., 669., HTBOTTOMRIGHT),
+            (901., 22., HTMAXBUTTON),
+            (940., 22., HTCLIENT),
+            (958., 573., HTBOTTOMRIGHT),
             (1., 3., HTTOPLEFT),
             (540., 500., HTCLIENT),
         ] {
@@ -185,6 +185,6 @@ mod tests {
         f.maximized = true;
         assert_eq!(f.hit(0., 1.), HTCAPTION);
         f.title = 0.;
-        assert_eq!(f.hit(1050., 26.), HTCLIENT);
+        assert_eq!(f.hit(901., 22.), HTCLIENT);
     }
 }

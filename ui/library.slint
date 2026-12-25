@@ -1,0 +1,49 @@
+export struct Tile {
+    label: string,
+    kind: int,
+    art: image,
+    detail: string,
+}
+
+export global Library {
+    in property <int> section;
+    in property <int> panel: 1;
+    in property <int> view;
+    in property <int> filter;
+    in property <bool> blocked;
+    in property <bool> busy;
+    in property <bool> can-back;
+    in property <bool> can-forward;
+    in property <bool> recent-enabled;
+    in property <string> location;
+    in property <[string]> crumbs;
+    in property <int> recent-kind;
+    in property <int> reveal-selection;
+    in property <string> message;
+    in property <string> warning;
+    in property <bool> at-pc;
+    in property <bool> folder-pinned;
+    callback toggle-pin();
+    in property <[string]> pins;
+    in property <[string]> folders;
+    in property <[string]> drives;
+    in property <[Tile]> files;
+    in property <[Tile]> resume;
+    in property <[Tile]> recent;
+    in-out property <int> selected: -1;
+    in-out property <string> query;
+    in-out property <length> offset;
+    in-out property <int> thumb-size: 176;
+    callback resize-panel(int);
+    callback change-view(int);
+    callback filter-files(int);
+    callback search(string);
+    callback go(string, int);
+    callback pick(int);
+    callback choose(int);
+    callback unpin(int);
+    callback history(bool);
+    callback clear-history();
+    callback recent-filter(int);
+    callback dismiss();
+}

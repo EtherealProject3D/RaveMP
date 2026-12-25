@@ -1,0 +1,162 @@
+import { Action, Theme } from "controls.slint";
+import { Library } from "library.slint";
+import { Preview } from "tiles.slint";
+import { ScrollView } from "std-widgets.slint";
+
+component Shortcut inherits Rectangle {
+    in property <string> label;
+    in property <int> index;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { if !Library.blocked {Library.go("pin",index);} }
+    background: pointer.has-hover ? #142b46 : #101c3099;
+    border-color: pointer.has-hover ? Theme.accent : #556781;
+    border-width: 1px; border-radius: 5px;
+    Image {
+        x: 10px; width: 18px; height: 18px;
+        source: @image-url("icons/folder.svg"); colorize: Theme.accent;
+    }
+    Text { x: 35px; width: root.width - 59px; text: root.label; overflow: elide;
+        color: Theme.ink; font-size: 13px; }
+    pointer := TouchArea {
+        enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+        clicked => { Library.go("pin",root.index); }
+    }
+    Action {
+        x: parent.width - 23px; width: 22px; height: 25px;
+        glyph: @image-url("icons/close.svg"); glyph-size: 12px; quiet: !self.hot;
+        label: "Unpin " + root.label; icon-only: true; interactive: !Library.blocked;
+        invoked => { Library.unpin(root.index); }
+    }
+}
+
+component Pins inherits Rectangle {
+    in property <bool> wide;
+    Text { x: 0px; y: 0px; height: 23px; text: "Pinned folders"; color: Theme.ink;
+        font-weight: 600; font-size: 16px; }
+    Action {
+        x: parent.width - 24px; y: 0px; width: 24px; height: 23px;
+        label: "Pin a folder"; icon-only: true; glyph: @image-url("icons/plus.svg");
+        interactive: !Library.blocked; invoked => { Library.pick(2); }
+    }
+    property <int> cols: wide ? 4 : self.width < 265px ? 1 : 2;
+    property <length> step: min(46px,(self.height - 27px) / (wide ? 1 : 2));
+    ScrollView {
+        y: 29px; height: parent.height - self.y; width: parent.width;
+        content-width: self.width;
+        content-height: max(self.height,ceil(Library.pins.length / root.cols) * root.step);
+        for name[i] in Library.pins: Shortcut {
+            width: (root.width - 4px) / root.cols - 9px;
+            x: mod(i,root.cols) * (self.width + 9px);
+            y: floor(i/root.cols) * root.step;
+            height: root.step - 6px;
+            label: name; index: i;
+        }
+    }
+    if Library.pins.length == 0: Text {
+        text: "Pin a folder with +"; font-size: 13px; color: #a9b8ce;
+    }
+}
+
+component Recent inherits Rectangle {
+    for kind[i] in ["All","Images","Video","Audio"]: Action {
+        x: root.width - (4 - i) * 62px; width: 62px; y: 0px; height: 24px;
+        type-size: 13px; label: kind; interactive: !Library.blocked; active: Library.recent-kind == (i==0 ? 0 : 4 - i);
+        invoked => {Library.recent-filter(i==0 ? 0 : 4 - i);}
+    }
+    if Library.recent.length == 0: Text { text: "No recent files"; color: #afbdd0; font-size: 13px; }
+    property <int> columns: root.width < 720px ? 4 : 5;
+    ScrollView {
+        y: 32px; height: root.height - self.y; width: root.width;
+        content-width: self.width;
+        content-height: max(self.height,ceil(Library.recent.length/root.columns)*116px);
+        for item[i] in Library.recent: Rectangle {
+            width: (root.width - 4px)/root.columns - 10px; height: 116px;
+            x: mod(i,root.columns) * (self.width + 10px); y: floor(i/root.columns)*116px;
+            accessible-role: button; accessible-label: item.label;
+            accessible-action-default => { if !Library.blocked {Library.go("recent",i);} }
+            Preview { y: 0px; height: 88px; width: parent.width; item: item; hot: t.has-hover; }
+            Text { y: 89px; height: 22px; width: parent.width; text: item.label;
+                font-size: 13px; color: Theme.ink; overflow: elide; }
+            t := TouchArea { enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+                clicked => { Library.go("recent",i); } }
+        }
+    }
+}
+
+export component Dashboard inherits Rectangle {
+    property <bool> full: Library.panel == 0;
+    property <bool> compact: root.height < 162px;
+    property <length> margin: self.width < 760px ? 12px : 20px;
+    property <length> top: compact ? 43px : 56px;
+    property <length> pins-width: clamp(self.width * 0.29,184px,390px);
+    property <length> card-area: full ? self.width - 2 * margin : self.width - 3 * margin - pins-width - 12px;
+    property <int> cards: min(full && self.width > 760px ? 3 : 2, Library.resume.length);
+    property <length> card-y: full ? top + 86px : top;
+    property <length> card-height: full ? clamp((self.height - 230px) * 0.54,84px,220px) : self.height - top - 44px;
+    background: @linear-gradient(130deg,#070d19,#050b17 55%,#08142b);
+    Text {
+        x: root.margin; y: 0px; height: root.top;
+        text: "Home"; font-size: root.compact ? 18px : 22px; font-weight: 700; color: Theme.ink;
+        vertical-alignment: center;
+    }
+    for item[i] in ["Open file","Open folder"]: Action {
+        x: root.width - root.margin - (i==0 ? 248px : 125px);
+        y: (root.top - self.height)/2; width: i==0 ? 112px : 125px; height: 31px;
+        label: item; glyph: i==0 ? @image-url("icons/file.svg") : @image-url("icons/folder.svg");
+        primary: i==0; outlined: i==1; type-size: 13px; glyph-size: 17px;
+        interactive: !Library.blocked; invoked => { Library.pick(i); }
+    }
+    if !root.full: Rectangle {
+        x: root.margin + root.card-area + 13px; y: root.top;
+        width: 1px; height: parent.height - self.y - 15px; background: Theme.rule;
+    }
+    Pins {
+        x: root.full ? root.margin : parent.width - root.pins-width - root.margin;
+        y: root.top; width: root.full ? parent.width - 2 * root.margin : root.pins-width;
+        height: root.full ? 76px : root.height - self.y - 8px; wide: root.full;
+    }
+    Text {
+        x: root.margin; y: root.card-y; height: 23px;
+        text: root.cards == 0 ? "Quick start" : "Continue";
+        font-size: 16px; color: Theme.ink; font-weight: 600;
+    }
+    if root.cards == 0: Rectangle {
+        x: root.margin; y: root.card-y + 28px; width: root.card-area; height: root.card-height;
+        border-radius: 7px; clip: true;
+        background: @linear-gradient(115deg,#122948,#0d1a36,#142765);
+        Image { source: @image-url("icons/sweep.svg"); width: parent.width; height: parent.height; image-fit: fill; }
+        Image { x: 16px; width: 33px; height: 33px; source: @image-url("icons/folder.svg"); colorize: Theme.accent; }
+        Text { x: 63px; y: (parent.height - self.height)/2 - (parent.height > 64px ? 11px : 0px);
+            width: parent.width - 75px; text: "Drop a file or folder here"; overflow: elide;
+            color: Theme.ink; font-size: 15px; font-weight: 600; }
+        if root.card-height > 64px: Text {
+            x: 63px; y: parent.height/2 + 4px; width: parent.width - 77px;
+            text: "Your selections will appear here."; overflow: elide; color: #b9cde8; font-size: 13px;
+        }
+    }
+    for i in root.cards: Rectangle {
+        property <int> slots: root.full && root.cards == 3 ? 3 : 2;
+        width: (root.card-area + 12px) / self.slots - 12px;
+        x: root.margin + i * (self.width + 12px);
+        y: root.card-y + 28px; height: root.card-height; clip: true; border-radius: 6px;
+        accessible-role: button; accessible-label: "Continue " + Library.resume[i].label;
+        accessible-action-default => { if !Library.blocked { Library.go("resume",i); } }
+        Preview { item: Library.resume[i]; hot: resume-touch.has-hover; }
+        Rectangle { background: @linear-gradient(180deg,transparent 30%,#020611ee); }
+        Text { x: 10px; width: parent.width - 20px; y: parent.height - 29px; height: 22px;
+            text: Library.resume[i].label; color: Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; }
+        resume-touch := TouchArea { enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+            clicked => { Library.go("resume",i); } }
+    }
+    if root.full && root.height > 367px: Rectangle {
+        y: root.card-y + root.card-height + 47px; x: root.margin;
+        width: root.width - 2 * self.x; height: root.height - self.y - 10px;
+        Text { x: 0px; y: 0px; height: 24px; text: "Recent files"; color: Theme.ink; font-size: 16px; font-weight: 600; }
+        if !Library.recent-enabled: Action {
+            x: 0px; y: 34px; width: 183px; height: 30px; label: "Enable recent files"; outlined: true;
+            interactive: !Library.blocked; invoked => { Library.history(true); }
+        }
+        if Library.recent-enabled: Recent {}
+    }
+}

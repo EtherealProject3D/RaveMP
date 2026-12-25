@@ -12,20 +12,26 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone A · Windows interface prototype.** Try the shared window, switch sections, and select local files and folders. The prototype identifies media by extension. Image display and playback are planned for later milestones. The images below are design references.
+**Milestone A.1 · Hybrid Home and Files.** Browse local media, search folders and pin favorites. Open a file to select it in Audio, Video or Images. Windows supplies thumbnails where available. Full image display and playback are planned for later milestones. The images below are design references.
 
 ## Try the prototype
 
-Use 64-bit Windows with the Rust MSVC toolchain, Visual Studio C++ build tools and the Windows SDK. From the repository root, run `cargo run --release --locked`. The executable is `target\release\rave-mp.exe`. No GStreamer installation is needed for Milestone A.
+Use 64-bit Windows with the Rust MSVC toolchain, Visual Studio C++ build tools and the Windows SDK. From the repository root, run `cargo run --release --locked`. The executable is `target\release\rave-mp.exe`. Milestone A.1 runs without GStreamer.
+
+Choose **Open folder** to fill the browser. Click **Files** to collapse or reopen it. The diagonal arrows maximize the panel within Home or restore the split view. The app remembers the last layout. Use **+** to pin a folder or the pushpin to toggle the current location. Removing a pin leaves the folder intact.
+
+Double-click a file or select it and press Enter. **Continue** reopens selections from this session. Enable **Recent files** in the gear menu to keep a local history across launches. Collapse Files to see that list. This preference starts off.
 
 | Action | Shortcut |
 | --- | --- |
 | Switch to Home, Audio, Video or Images | Ctrl+1 through Ctrl+4 |
 | Choose a file or folder | Ctrl+O or Ctrl+Shift+O |
+| Move between files after selecting one | Arrow keys |
+| Refresh the folder | F5 |
 | Enter or leave fullscreen | F11 |
 | Dismiss Window options or leave fullscreen | Esc |
 
-You can also drop a file or folder onto the window or supply a path as the first argument. Open the gear menu to keep the window on top for this session. See the [prototype notes and measurements](docs/Milestone-A.md) and [changelog](CHANGELOG.md).
+You can also drop a file or folder onto the window or supply a path as the first argument. Open the gear menu to keep the window on top for this session. See the [A.1 review and architecture notes](docs/Milestone-A1.md) and [changelog](CHANGELOG.md).
 
 ## One window for a mixed folder
 
@@ -40,7 +46,7 @@ Imagine opening a photo in a folder full of pictures, video clips and music. **N
 | **Images** | Zoom, pan and browse by format. Include only JPEGs or exclude PNGs without changing the original files. |
 | **Video** | Adjust playback speed, pause and step forward or backward one frame at a time. |
 | **Audio** | Build playlists across folders, edit the queue and adjust a ten-band equalizer. Switch between full and compact layouts without interrupting playback. |
-| **Home** | Open files and folders, drop in media or opt in to a local recent-files list. |
+| **Home** | Pin folders, resume media and browse photos, video and audio together. [Hybrid Home](PRODUCT-PLAN.md#hybrid-home) remembers whether Files was collapsed, expanded or maximized. Recent files are optional. |
 
 Each viewer will have a [Files panel](Branding/Interface-Mockups/Screens/B-Motion-Files-Views.png) that shows just the relevant media. Choose a home folder or reopen the last folder, and remember List, Details or Thumbnails separately for each viewer. Assign up to two keyboard or mouse shortcuts to each action.
 

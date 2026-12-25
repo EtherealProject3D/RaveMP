@@ -1,0 +1,175 @@
+use serde::{Deserialize, Serialize};
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+    sync::mpsc,
+    thread,
+};
+use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Preferences {
+    pub panel: i32,
+    pub pins: Vec<PathBuf>,
+    pub views: [i32; 4],
+    pub recent_enabled: bool,
+    pub recent: Vec<PathBuf>,
+}
+
+pub fn shortcuts() -> Vec<PathBuf> {
+    [
+        FOLDERID_Pictures,
+        FOLDERID_Videos,
+        FOLDERID_Music,
+        FOLDERID_Downloads,
+        FOLDERID_Desktop,
+        FOLDERID_Documents,
+    ]
+    .into_iter()
+    .filter_map(|id| {
+        // SAFETY: the shell allocates a terminated path. Copy it before freeing it.
+        unsafe {
+            let raw = SHGetKnownFolderPath(&id, KF_FLAG_DONT_VERIFY, None).ok()?;
+            let path = raw.to_string().ok().map(PathBuf::from);
+            CoTaskMemFree(Some(raw.0.cast()));
+            path
+        }
+    })
+    .collect()
+}
+
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            panel: 1,
+            pins: shortcuts().into_iter().take(4).collect(),
+            views: [0, 1, 2, 0],
+            recent_enabled: false,
+            recent: vec![],
+        }
+    }
+}
+
+pub fn promote(items: &mut Vec<PathBuf>, path: PathBuf, limit: usize) {
+    items.retain(|p| p != &path);
+    items.insert(0, path);
+    items.truncate(limit);
+}
+
+impl Preferences {
+    pub fn load(path: &Path) -> Self {
+        let mut prefs: Self = fs::read(path)
+            .ok()
+            .and_then(|s| serde_json::from_slice(&s).ok())
+            .unwrap_or_default();
+        if !(0..=2).contains(&prefs.panel) {
+            prefs.panel = 1;
+        }
+        for view in &mut prefs.views {
+            *view = (*view).clamp(0, 2);
+        }
+        prefs.recent.truncate(30);
+        prefs
+    }
+
+    fn save(&self, path: &Path) -> io::Result<()> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+        fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
+        fs::rename(tmp, path)
+    }
+}
+
+pub fn location() -> PathBuf {
+    #[cfg(feature = "review")]
+    if std::env::var_os("RAVE_REVIEW").is_some() {
+        return PathBuf::from("target/review/settings.json");
+    }
+    std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("RAVE MP")
+        .join("settings.json")
+}
+
+// Serialize writes in order and flush the final state when the controller is dropped.
+pub struct Writer {
+    sender: Option<mpsc::Sender<Preferences>>,
+    worker: Option<thread::JoinHandle<()>>,
+}
+impl Writer {
+    pub fn start(path: PathBuf, on_error: impl Fn() + Send + 'static) -> Self {
+        let (tx, rx) = mpsc::channel::<Preferences>();
+        let worker = thread::spawn(move || {
+            while let Ok(mut prefs) = rx.recv() {
+                for next in rx.try_iter() {
+                    prefs = next;
+                }
+                if prefs.save(&path).is_err() {
+                    on_error();
+                }
+            }
+        });
+        Self {
+            sender: Some(tx),
+            worker: Some(worker),
+        }
+    }
+    pub fn store(&self, prefs: &Preferences) {
+        if let Some(sender) = &self.sender {
+            let _ = sender.send(prefs.clone());
+        }
+    }
+}
+impl Drop for Writer {
+    fn drop(&mut self) {
+        self.sender.take();
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn settings_survive_close_without_history() {
+        let root = std::env::temp_dir().join(format!("rave-settings-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let path = root.join("settings.json");
+        assert_eq!(Preferences::load(&path).panel, 1);
+        for panel in [2, 0, 1] {
+            let writer = Writer::start(path.clone(), || panic!("save failed"));
+            let prefs = Preferences {
+                panel,
+                pins: vec!["C:\\Photos".into()],
+                views: [1, 0, 2, 1],
+                ..Default::default()
+            };
+            writer.store(&prefs);
+            drop(writer);
+            let loaded = Preferences::load(&path);
+            assert_eq!(loaded.panel, panel);
+            assert_eq!(loaded.pins, prefs.pins);
+            assert_eq!(loaded.views, prefs.views);
+            assert!(!loaded.recent_enabled);
+            assert!(loaded.recent.is_empty());
+        }
+        fs::write(&path, b"{").unwrap();
+        assert_eq!(Preferences::load(&path).panel, 1);
+        fs::remove_file(path).unwrap();
+        fs::remove_dir(root).unwrap();
+    }
+    #[test]
+    fn history_is_unique_and_bounded() {
+        let mut items = vec![];
+        for name in ["a", "b", "c", "b"] {
+            promote(&mut items, name.into(), 2);
+        }
+        assert_eq!(items, vec![PathBuf::from("b"), PathBuf::from("c")]);
+    }
+}

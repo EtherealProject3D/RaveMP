@@ -1,6 +1,11 @@
 import { Theme, Action } from "controls.slint";
 import { Header } from "header.slint";
 
+import { Library, Tile } from "library.slint";
+import { Dashboard } from "dashboard.slint";
+import { Files } from "files.slint";
+export { Library, Tile }
+
 export component MainWindow inherits Window {
     title: "RAVE MP";
     icon: @image-url("app-icon.png");
@@ -8,11 +13,11 @@ export component MainWindow inherits Window {
     no-frame: true;
     min-width: 600px;
     min-height: 360px;
-    preferred-width: 1120px;
-    preferred-height: 670px;
+    preferred-width: 960px;
+    preferred-height: 575px;
     background: Theme.panel;
     in property <int> current;
-    in property <string> summary;
+    changed show-options => { Library.blocked = root.show-options; }
     in property <bool> dropping;
     in property <bool> max-hover;
     in-out property <bool> show-options;
@@ -46,68 +51,38 @@ export component MainWindow inherits Window {
         y: header.height;
         height: parent.height - header.height;
         clip: true;
-        Image {
-            source: @image-url("horizon.png");
-            width: parent.width; height: parent.height;
-            image-fit: fill;
-            accessible-role: none;
+        property <length> dash-height: root.current != 0 || Library.panel == 2 ? 0px :
+            Library.panel == 0 ? self.height - 41px : clamp(self.height * 0.394,130px,300px);
+        if body.dash-height > 0px: Dashboard {
+            width: parent.width; height: body.dash-height; y: 0px;
         }
-        property <length> hero-width: min(670px, parent.width * 0.47, self.height * 1.24);
-        property <length> action-width: clamp(parent.width * 0.212, 154px, 260px);
-        property <length> action-height: clamp(parent.width * 0.054, 44px, 64px);
-        if root.current == 0: Image {
-            source: root.brand;
-            width: body.hero-width;
-            height: self.width * 0.157;
-            y: body.height * 0.355 - self.height * 0.5;
-            image-fit: contain;
-            accessible-label: "RAVE MP";
+        if root.current != 0 || Library.panel != 0: Files {
+            width: parent.width; height: body.height - body.dash-height;
+            y: body.dash-height;
         }
-        if root.current != 0: VerticalLayout {
-            y: body.height * 0.355 - self.height / 2;
-            height: 98px; spacing: 10px;
-            Rectangle {
-                height: 48px;
-                Image {
-                    source: root.current == 1 ? @image-url("icons/audio.svg") :
-                        root.current == 2 ? @image-url("icons/video.svg") : @image-url("icons/images.svg");
-                    colorize: Theme.accent;
-                    width: 48px; height: 48px;
-                }
+        if root.current == 0 && Library.panel == 0: Rectangle {
+            y: body.dash-height; height: 41px; background: #0c182b;
+            Action {
+                x: 13px; width: 85px; height: 34px; glyph: @image-url("icons/right.svg");
+                label: "Files"; type-size: 16px; type-weight: 600;
+                interactive: !root.show-options; invoked => { Library.resize-panel(1); }
             }
-            Text {
-                text: root.current == 1 ? "Audio" : root.current == 2 ? "Video" : "Images";
-                font-size: 31px; font-weight: 600;
-                color: Theme.ink; horizontal-alignment: center;
+            Text { x: 106px; width: parent.width - 164px; text: Library.location;
+                color: #a7b8d1; font-size: 13px; overflow: elide; }
+            Action {
+                x: parent.width - 47px; width: 34px; height: 34px; icon-only: true;
+                glyph: @image-url("icons/expand.svg"); label: "Maximize Files";
+                interactive: !root.show-options; invoked => { Library.resize-panel(2); }
             }
         }
-        HorizontalLayout {
-            alignment: center;
-            spacing: clamp(parent.width * 0.023, 16px, 28px);
-            height: body.action-height;
-            y: body.height * 0.61 - self.height * 0.5;
-            for button[i] in [
-                {text: "Open file", icon: @image-url("icons/file.svg")},
-                {text: "Open folder", icon: @image-url("icons/folder.svg")}
-            ]: Action {
-                label: button.text;
-                glyph: button.icon;
-                glyph-size: body.action-height * 0.5;
-                type-size: max(16px, body.action-height * 0.34);
-                width: body.action-width;
-                height: body.action-height;
-                primary: i == 0;
-                outlined: i == 1;
-                interactive: !root.show-options;
-                invoked => { root.pick(i == 1); }
-            }
-        }
-        Text {
-            text: root.summary;
-            y: body.height * 0.61 + body.action-height * 0.5 + 21px;
-            width: parent.width - 80px;
-            horizontal-alignment: center; overflow: elide;
-            color: #bacbe2; font-size: 15px;
+        if Library.warning != "": Rectangle {
+            width: min(parent.width - 40px,530px); height: 40px; y: parent.height - 65px;
+            background: #242f47; border-radius: 7px;
+            Text { x: 12px; width: parent.width - 54px; text: Library.warning; overflow: elide;
+                font-size: 13px; color: Theme.ink; }
+            Action { x: parent.width - 35px; width: 30px; height: 30px; glyph: @image-url("icons/close.svg");
+                icon-only: true; label: "Dismiss"; interactive: !root.show-options;
+                invoked => { Library.dismiss(); } }
         }
         if root.dropping: Rectangle {
             background: #061733ee;
@@ -120,12 +95,12 @@ export component MainWindow inherits Window {
         background: #00000090;
         TouchArea { clicked => { root.show-options = false; } }
         Rectangle {
-            width: 390px; height: 262px;
+            width: 390px; height: 320px;
             border-radius: 14px; border-width: 1px; border-color: Theme.rule;
             background: #0a1120;
             TouchArea {}
             VerticalLayout {
-                padding: 24px; spacing: 12px;
+                padding: 19px; spacing: 8px;
                 HorizontalLayout {
                     Text { text: "Window options"; color: Theme.ink; font-weight: 600; font-size: 22px; }
                     Action { glyph: @image-url("icons/close.svg"); icon-only: true; width: 34px; height: 34px;
@@ -136,6 +111,13 @@ export component MainWindow inherits Window {
                     height: 42px; outlined: true;
                     invoked => { root.pinned = !root.pinned; }
                 }
+                Action {
+                    label: Library.recent-enabled ? "Recent files   ·   On" : "Recent files   ·   Off";
+                    height: 36px; outlined: true;
+                    invoked => { Library.history(!Library.recent-enabled); }
+                }
+                Action { label: "Clear recent files"; height: 31px;
+                    invoked => { Library.clear-history(); } }
                 for row in [
                     {key: "Ctrl + O", action: "Open file"},
                     {key: "Ctrl + Shift + O", action: "Open folder"},
