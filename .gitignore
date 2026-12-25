@@ -1,3 +1,6 @@
+# Local build outputs and prototype measurements
+/target/
+
 # Editable design sources stay local.
 *.[pP][sS][dD]
 *.[pP][sS][bB]

@@ -1,0 +1,76 @@
+export global Theme {
+    out property <color> accent: #59e5ff;
+    out property <color> primary: #114cff;
+    out property <color> ink: #f7faff;
+    out property <color> panel: #080d18;
+    out property <color> rule: #303849;
+    out property <length> title-height: 52px;
+    out property <length> caption-width: 45px;
+}
+
+export component Action inherits Rectangle {
+    in property <string> label;
+    in property <image> glyph;
+    in property <bool> icon-only;
+    in property <bool> active;
+    in property <bool> primary;
+    in property <bool> outlined;
+    in property <bool> danger;
+    in property <bool> interactive: true;
+    in property <bool> system-hover;
+    in property <length> type-size: 17px;
+    in property <length> glyph-size: 22px;
+    in property <length> gap: 11px;
+    callback invoked();
+    accessible-role: button;
+    accessible-label: label;
+    accessible-enabled: interactive;
+    accessible-action-default => { if (root.interactive) { root.invoked(); } }
+    forward-focus: focus;
+    property <bool> hot: pointer.has-hover || system-hover;
+    border-radius: primary || outlined ? 8px : 0px;
+    border-width: focus.has-focus ? 2px : outlined ? 1.4px : 0px;
+    border-color: focus.has-focus ? Theme.accent : hot ? #fff : #d1d9e6;
+    background: danger && hot ? #c42b42 :
+        primary ? (pointer.pressed ? #103ed1 : hot ? #306bff : Theme.primary) :
+        pointer.pressed ? #26374f : hot ? #ffffff14 : transparent;
+    animate background { duration: 115ms; }
+    focus := FocusScope {
+        enabled: root.interactive;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.invoked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    HorizontalLayout {
+        alignment: center;
+        spacing: root.gap;
+        if root.glyph.width > 0: Rectangle {
+            width: root.glyph-size;
+            Image {
+                source: root.glyph;
+                width: parent.width;
+                height: root.glyph-size;
+                colorize: Theme.ink;
+                accessible-role: none;
+            }
+        }
+        if !root.icon-only: Text {
+            text: root.label;
+            font-size: root.type-size;
+            font-weight: root.active ? 700 : 500;
+            color: Theme.ink;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    pointer := TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.invoked(); }
+    }
+}

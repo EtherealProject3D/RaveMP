@@ -5,14 +5,27 @@
 <h1 align="center">RAVE MP</h1>
 
 <p align="center">
-  A Windows media viewer for photos, video and music, planned in Rust.<br>
+  A Windows media viewer for photos, video and music, built with Rust and Slint.<br>
   <a href="PRODUCT-PLAN.md">Product plan</a> ·
   <a href="Branding/Interface-Mockups/Screens/B-Motion-Options-Files-Home.png">Options preview</a> ·
   <a href="AGENTS.md">Development guidelines</a> ·
   <a href="#license-and-branding">License</a>
 </p>
 
-**Project status — Design and planning.** The images below are interface mockups. There is no application build to download yet.
+**Milestone A · Windows interface prototype.** Try the shared window, switch sections, and select local files and folders. The prototype identifies media by extension. Image display and playback are planned for later milestones. The images below are design references.
+
+## Try the prototype
+
+Use 64-bit Windows with the Rust MSVC toolchain, Visual Studio C++ build tools and the Windows SDK. From the repository root, run `cargo run --release --locked`. The executable is `target\release\rave-mp.exe`. No GStreamer installation is needed for Milestone A.
+
+| Action | Shortcut |
+| --- | --- |
+| Switch to Home, Audio, Video or Images | Ctrl+1 through Ctrl+4 |
+| Choose a file or folder | Ctrl+O or Ctrl+Shift+O |
+| Enter or leave fullscreen | F11 |
+| Dismiss Window options or leave fullscreen | Esc |
+
+You can also drop a file or folder onto the window or supply a path as the first argument. Open the gear menu to keep the window on top for this session. See the [prototype notes and measurements](docs/Milestone-A.md) and [changelog](CHANGELOG.md).
 
 ## One window for a mixed folder
 

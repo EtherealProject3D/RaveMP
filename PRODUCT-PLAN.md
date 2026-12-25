@@ -1,9 +1,10 @@
 # RAVE MP · First release
 
-**Status** — Planning. The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are starting values users can change.
+**Status** — [Milestone A is ready for local review](docs/Milestone-A.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
 
 ## Confirmed requirements
 
+- Build the Windows viewer in Rust with Slint for the interface and GStreamer for audio and video playback. The [technical prototype](#technical-prototype) will guide the choice of rendering and frame-stepping strategies.
 - Release RAVE MP software under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Make official Windows builds available at no charge and publish the corresponding source code. Keep the name, logo and app icon under [separate branding terms](BRANDING.md) so users can distinguish official releases from forks.
 - One Windows app handles images, videos, and audio. **Previous and Next stay in the active category**, regardless of how the user invokes them.
 - Users can switch directly between **Home, Audio, Video and Images**. Leaving a section pauses playback and keeps the current position. All four sections share a visual design and navigation, with dedicated controls for each media type.
@@ -285,6 +286,23 @@ Allow the same input in different viewers. For overlapping assignments, identify
 | I | Toggle file information |
 
 When a slider or menu has keyboard focus, its own controls take priority. Never change files while the user is adjusting a focused slider.
+
+## Technical prototype
+
+**Milestone A** establishes the native Windows interface, Home, shared navigation and local selection. Compare the [reference](Branding/Interface-Mockups/B-Motion-Shared-Navigation.png) with the release build and review [startup, memory and rendering results](docs/Milestone-A.md) before extending the prototype.
+
+**Milestone B** will test GStreamer video playback, controls over video and accurate stepping. **Milestone C** will test image browsing. **Milestone D** will test shared audio playback across the two layouts. The trials below describe those later stages.
+
+Keep Slint responsible for layout and input. Let Rust own navigation, session state and commands. Keep GStreamer playback, video presentation and background image decoding in separate modules. This lets us change how frames reach the window without rewriting the controls.
+
+| Trial | What to demonstrate | Evidence to collect |
+|---|---|---|
+| Video and controls | Play a local 1080p clip, then a supported 4K clip. Pause, seek, change speed, resize and enter fullscreen while the toolbar fades in and out. | Check that controls stay visible when needed and accept clicks. Record decoder, rendering path, dropped frames, CPU and GPU load. Compare a simple working path with hardware acceleration on the same machine. |
+| Frame accuracy | Use numbered clips at constant and variable frame rates, including long intervals between keyframes. Step in both directions after seeking and across keyframes. | Compare the displayed numbers with the expected sequence. A step back followed by a step forward must return to the original frame, paused and silent. Measure reverse-step delay separately from accuracy. |
+| Audio continuity and visual fidelity | Toggle between full and [compact Audio](#compact-audio-player) during playback. Switch to Home, then return. | Check for gaps, resets or position loss. Returning from Home must stay paused. Compare screenshots at 100%, 125%, 150% and 200% scaling and record any untested scales. |
+| Image browsing | Rapidly browse a mixed folder of large images and other media. Prefetch adjacent images within a memory budget. | Verify that only images open, old requests never replace newer selections, and the UI remains responsive. Measure first display, cached navigation and peak memory. |
+
+Review a local release build, screenshot comparisons and a short results table listing the test hardware, files, measurements and unresolved issues. Defer full Files, playlist, equalizer and Options interfaces and the installer until the core interactions are proven.
 
 ## Delivery order
 
