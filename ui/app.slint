@@ -5,6 +5,9 @@ import { Library, Tile } from "library.slint";
 import { Dashboard } from "dashboard.slint";
 import { Files } from "files.slint";
 export { Library, Tile }
+import { Player } from "player.slint";
+import { Video } from "video-state.slint";
+export { Video }
 
 export component MainWindow inherits Window {
     title: "RAVE MP";
@@ -56,7 +59,9 @@ export component MainWindow inherits Window {
         if body.dash-height > 0px: Dashboard {
             width: parent.width; height: body.dash-height; y: 0px;
         }
-        if root.current != 0 || Library.panel != 0: Files {
+        property <bool> playing-video: root.current == 2 && Video.loaded && !Video.browsing;
+        if body.playing-video: Player { fullscreen: root.full-screen; }
+        if !body.playing-video && (root.current != 0 || Library.panel != 0): Files {
             width: parent.width; height: body.height - body.dash-height;
             y: body.dash-height;
         }

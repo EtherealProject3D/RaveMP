@@ -12,24 +12,36 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone A.1 · Hybrid Home and Files.** Browse local media, search folders and pin favorites. Open a file to select it in Audio, Video or Images. Windows supplies thumbnails where available. Full image display and playback are planned for later milestones. The images below are design references.
+**Milestone B · Video playback.** Open a local video, change speed and inspect individual frames in either direction. Hybrid Home and Files keep the smaller layout from A.1. Images and Audio support browsing and selection. Their dedicated viewers are planned. The images below are design references.
 
 ## Try the prototype
 
-Use 64-bit Windows with the Rust MSVC toolchain, Visual Studio C++ build tools and the Windows SDK. From the repository root, run `cargo run --release --locked`. The executable is `target\release\rave-mp.exe`. Milestone A.1 runs without GStreamer.
+To build from source, use 64-bit Windows with the Rust MSVC toolchain, Visual Studio C++ build tools, Windows SDK and matching GStreamer MSVC x64 runtime and development packages. Follow the [build and review notes](docs/Milestone-B.md) to set up your shell, then run `cargo run --release --locked` from the repository root. Keep the runtime available when launching `target\release\rave-mp.exe`.
 
 Choose **Open folder** to fill the browser. Click **Files** to collapse or reopen it. The diagonal arrows maximize the panel within Home or restore the split view. The app remembers the last layout. Use **+** to pin a folder or the pushpin to toggle the current location. Removing a pin leaves the folder intact.
 
-Double-click a file or select it and press Enter. **Continue** reopens selections from this session. Enable **Recent files** in the gear menu to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+Double-click a file or select it and press Enter. **Continue** returns to the current video paused and reopens other selections from the start. Enable **Recent files** in the gear menu to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+
+### Watching video
+
+Click the picture to play or pause. Double-click for fullscreen. Drag the timeline to seek on release. Use the speed menu for 0.25× to 2× and the reset arrow for 1×. Pause to replace the ten-second skip buttons with frame controls. Hold a frame control to repeat. The outer buttons always move between videos in the folder.
+
+The folder button opens Video Files. **Back to video** returns to the picture. Switching to another section pauses playback and keeps your place in memory.
 
 | Action | Shortcut |
 | --- | --- |
 | Switch to Home, Audio, Video or Images | Ctrl+1 through Ctrl+4 |
 | Choose a file or folder | Ctrl+O or Ctrl+Shift+O |
-| Move between files after selecting one | Arrow keys |
+| Move through Files after selecting an item | Arrow keys |
+| Play, pause or replay | Space |
+| Step one frame back or forward while paused | Comma or period |
+| Skip ten seconds back or forward | Left or Right, J or L |
+| Previous or next video | Ctrl+Left or Ctrl+Right, mouse back or forward |
+| Adjust volume or mute | Up or Down, wheel over picture, M |
+| Show video info or close the video | I or Ctrl+W |
 | Refresh the folder | F5 |
 | Enter or leave fullscreen | F11 |
-| Dismiss Window options or leave fullscreen | Esc |
+| Dismiss an overlay, return from Video Files or exit fullscreen | Esc |
 
 You can also drop a file or folder onto the window or supply a path as the first argument. Open the gear menu to keep the window on top for this session. See the [A.1 review and architecture notes](docs/Milestone-A1.md) and [changelog](CHANGELOG.md).
 
@@ -44,7 +56,7 @@ Imagine opening a photo in a folder full of pictures, video clips and music. **N
 | View | What you'll be able to do |
 | --- | --- |
 | **Images** | Zoom, pan and browse by format. Include only JPEGs or exclude PNGs without changing the original files. |
-| **Video** | Adjust playback speed, pause and step forward or backward one frame at a time. |
+| **Video** | Choose subtitle and audio tracks and customize playback defaults. |
 | **Audio** | Build playlists across folders, edit the queue and adjust a ten-band equalizer. Switch between full and compact layouts without interrupting playback. |
 | **Home** | Pin folders, resume media and browse photos, video and audio together. [Hybrid Home](PRODUCT-PLAN.md#hybrid-home) remembers whether Files was collapsed, expanded or maximized. Recent files are optional. |
 

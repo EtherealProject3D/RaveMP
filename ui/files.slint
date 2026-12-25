@@ -2,6 +2,7 @@ import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
 import { Places } from "places.slint";
 import { FileGrid } from "file-grid.slint";
+import { Video } from "video-state.slint";
 
 component Tool inherits Action {
     width: 29px; height: 29px; icon-only: true;
@@ -91,6 +92,11 @@ export component Files inherits Rectangle {
                 active: Library.filter == (i == 0 ? 0 : 4-i); interactive: !Library.blocked;
                 invoked => {Library.filter-files(i==0 ? 0 : 4-i);}
             }
+        }
+        if Library.section == 2 && Video.loaded: Action {
+            label: "Back to video"; glyph: @image-url("icons/video.svg");
+            width: 139px; height: 29px; interactive: !Library.blocked;
+            invoked => {Video.command("files",0);}
         }
         if !root.home: Action { label: "Open file"; glyph: @image-url("icons/file.svg");
             width: 112px; height: 29px; primary: true;

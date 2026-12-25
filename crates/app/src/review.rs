@@ -1,4 +1,4 @@
-use crate::{Library, MainWindow};
+use crate::{Library, MainWindow, Video};
 use slint::{ComponentHandle, RenderingState};
 use std::{
     fs,
@@ -16,7 +16,21 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
     let tag: String = tag.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
     let timing = dir.join(format!("{tag}.txt"));
     let mut first = true;
+    let weak = ui.as_weak();
+    let count = std::rc::Rc::new(std::cell::Cell::new(0));
+    let drawn = count.clone();
+    let mut last = None;
     ui.window().set_rendering_notifier(move |state, api| {
+        if matches!(state, RenderingState::AfterRendering)
+            && let Some(ui) = weak.upgrade()
+        {
+            let video = ui.global::<Video>();
+            let pos = video.get_fraction();
+            if video.get_frame().size().width > 0 && !video.get_ended() && last != Some(pos) {
+                last = Some(pos);
+                drawn.set(drawn.get() + 1);
+            }
+        }
         if first && matches!(state, RenderingState::AfterRendering) {
             first = false;
             let ms = start.elapsed().as_secs_f64() * 1000.;
@@ -77,19 +91,46 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             lib.invoke_resize_panel(1);
         });
     }
+    let delay = if tag.starts_with("video") {
+        let case = tag.clone();
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_millis(900), move || {
+            let Some(ui) = weak.upgrade() else { return };
+            review_video(&ui, &case);
+        });
+        if tag.starts_with("videoBench") {
+            8500
+        } else if tag == "videoClicks" {
+            4600
+        } else if tag == "videoFull" {
+            3800
+        } else {
+            2000
+        }
+    } else {
+        1350
+    };
     let weak = ui.as_weak();
-    slint::Timer::single_shot(Duration::from_millis(1350), move || {
+    slint::Timer::single_shot(Duration::from_millis(delay), move || {
         let ui = weak.unwrap();
         let lib = ui.global::<Library>();
+        let v = ui.global::<Video>();
         fs::write(
             dir.join(format!("{tag}.state")),
             format!(
-                "panel={} section={} selection={} query={} offset={}",
+                "panel={} section={} selection={} query={} offset={} video={} playing={} clock={} rate={} decoder={} drawn={} warning={}",
                 lib.get_panel(),
                 lib.get_section(),
                 lib.get_selected(),
                 lib.get_query(),
-                lib.get_offset()
+                lib.get_offset(),
+                v.get_title(),
+                v.get_playing(),
+                v.get_clock(),
+                v.get_rate(),
+                v.get_decoder(),
+                count.get(),
+                lib.get_warning()
             ),
         )
         .unwrap();
@@ -105,4 +146,93 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         slint::quit_event_loop().unwrap();
     });
     Ok(())
+}
+
+fn review_video(ui: &MainWindow, case: &str) {
+    let v = ui.global::<Video>();
+    let command = |name: &str, value| v.invoke_command(name.into(), value);
+    match case {
+        "videoClicks" => check_clicks(ui),
+        "videoContinue" => {
+            ui.invoke_navigate(0);
+            ui.global::<Library>().invoke_go("resume".into(), 0);
+        }
+        "videoFull" => command("fullscreen", 0.),
+        "videoHome" => {
+            ui.invoke_navigate(0);
+            ui.invoke_navigate(2);
+        }
+        "videoFiles" => command("files", 0.),
+        "videoNext" => {
+            command("toggle", 0.);
+            command("neighbor", 1.);
+        }
+        "videoResize" => ui.window().set_size(slint::LogicalSize::new(600., 360.)),
+        s if s.starts_with("videoPause") => {
+            command("toggle", 0.);
+            command("seek", 0.45);
+            command("rate", 0.5);
+            command("step", -1.);
+            command("step", 1.);
+            command("volume", 0.4);
+            command("mute", 0.);
+            v.set_info(true);
+            v.set_menu(true);
+        }
+        _ => (),
+    }
+}
+
+// Exercise the actual hit targets on the default 960 × 575 window.
+fn check_clicks(ui: &MainWindow) {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    for stage in 0..7 {
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_millis(stage * 500), move || {
+            let ui = weak.unwrap();
+            let v = ui.global::<Video>();
+            let click = |x, y| {
+                let position = slint::LogicalPosition::new(x, y);
+                let button = PointerEventButton::Left;
+                ui.window()
+                    .dispatch_event(WindowEvent::PointerPressed { position, button });
+                ui.window()
+                    .dispatch_event(WindowEvent::PointerReleased { position, button });
+            };
+            match stage {
+                0 => click(480., 225.),
+                1 => {
+                    assert!(!v.get_playing());
+                    click(28., 548.);
+                    assert!(v.get_muted());
+                    click(90., 548.);
+                    assert!(!v.get_muted());
+                    click(480., 517.);
+                }
+                2 => {
+                    assert!((v.get_fraction() - 0.5).abs() < 0.01);
+                    click(805., 548.);
+                    assert!(v.get_menu());
+                }
+                3 => click(891., 371.),
+                4 => {
+                    assert_eq!(v.get_rate(), 0.5);
+                    click(757., 548.);
+                    click(438., 548.);
+                }
+                5 => {
+                    assert_eq!(v.get_rate(), 1.);
+                    assert!(v.get_fraction() < 0.5);
+                    click(522., 548.);
+                    click(892., 548.);
+                    assert!(v.get_info());
+                }
+                _ => {
+                    assert!((v.get_fraction() - 0.5).abs() < 0.01);
+                    click(480., 548.);
+                    assert!(v.get_playing());
+                }
+            }
+        });
+    }
 }

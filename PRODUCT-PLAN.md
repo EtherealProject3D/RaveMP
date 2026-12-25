@@ -311,7 +311,7 @@ When a slider or menu has keyboard focus, its own controls take priority. Never 
 
 **[Milestone A.1](docs/Milestone-A1.md)** introduces the smaller scale, Hybrid Home, persistent Files states and a shared browser. Continue reopens selections until playback and actual position tracking are available.
 
-**Milestone B** will test GStreamer video playback, controls over video and accurate stepping. **Milestone C** will test image browsing. **Milestone D** will test shared audio playback across the two layouts. The trials below describe those later stages.
+**[Milestone B](docs/Milestone-B.md)** tests GStreamer video playback, controls over video and frame stepping. The current video retains its place in memory when switching sections. **Milestone C** will test image browsing. **Milestone D** will test shared audio playback across the two layouts.
 
 Keep Slint responsible for layout and input. Let Rust own navigation, session state and commands. Keep GStreamer playback, video presentation and background image decoding in separate modules. This lets us change how frames reach the window without rewriting the controls.
 

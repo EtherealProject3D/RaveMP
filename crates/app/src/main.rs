@@ -11,6 +11,8 @@ mod selection;
 mod state;
 mod thumbnails;
 mod tiles;
+mod video;
+mod video_input;
 
 slint::include_modules!();
 use slint::ComponentHandle;

@@ -12,6 +12,9 @@ publish = false
 review = ["dep:image", "slint/unstable-wgpu-30"]
 
 [dependencies]
+gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
+gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
+gst-video = { package = "gstreamer-video", version = "0.25", features = ["v1_24"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 natord = "1"

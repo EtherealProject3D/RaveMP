@@ -1,0 +1,27 @@
+export global Video {
+    in property <int> generation;
+    in property <bool> loaded;
+    in property <bool> over-controls;
+    in property <bool> keyboard-focus;
+    in-out property <bool> browsing;
+    in-out property <bool> playing;
+    in-out property <bool> menu;
+    in-out property <bool> info;
+    in-out property <int> hold;
+    in-out property <float> volume: 0.7;
+    in-out property <bool> muted;
+    in property <bool> can-previous;
+    in property <bool> can-next;
+    in property <image> frame;
+    in property <string> title;
+    in property <string> notice;
+    in property <string> decoder;
+    in property <string> clock;
+    in property <float> fraction;
+    in property <bool> ended;
+    in property <float> rate: 1;
+    in-out property <int> activity;
+    callback command(string,float);
+    callback wake();
+    wake => {activity += 1;}
+}

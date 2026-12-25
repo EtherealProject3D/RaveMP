@@ -23,6 +23,7 @@ fn labels(names: impl Iterator<Item = String>) -> ModelRc<SharedString> {
 }
 
 pub struct Session {
+    pub player: crate::video::Player,
     pub active: Section,
     pub browsers: [Browser; 4],
     pub prefs: Preferences,
@@ -55,6 +56,7 @@ impl Session {
             });
         });
         Self {
+            player: crate::video::Player::new(ui),
             active: Section::Home,
             browsers,
             visible: Rc::default(),
@@ -80,6 +82,9 @@ impl Session {
         let lib = ui.global::<Library>();
         self.current().offset = lib.get_offset();
         if section != self.active {
+            if self.active == Section::Video {
+                self.player.pause(ui);
+            }
             self.current().request = 0;
             self.current().loading = false;
         }

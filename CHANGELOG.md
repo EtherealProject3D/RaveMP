@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 · Milestone B · Local prototype
+
+- Added local GStreamer video playback inside the shared Slint window, with a timeline, volume, speed, video info, fullscreen and video-only navigation.
+- Added paused frame inspection in both directions, millisecond timestamps and hold-to-repeat controls. Switching sections pauses playback and preserves the current video for Continue.
+- Added a playback worker, bounded frame delivery, numbered-frame tests and a local hardware/software comparison. See the [B review](docs/Milestone-B.md) for setup, results and limitations.
+
 ## 0.1.0 · Milestone A.1 · Local prototype
 
 - Adopted a 960 × 575 starting window and 44 px shared header.

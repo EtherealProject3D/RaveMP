@@ -1,0 +1,123 @@
+import { Theme, Action } from "controls.slint";
+import { Video } from "video-state.slint";
+import { Library } from "library.slint";
+
+component Tool inherits Action {
+    in property <int> edge;
+    width: 32px; height: 32px; icon-only: true; glyph-size: 21px;
+    interactive: !Library.blocked;
+    if self.hot: Rectangle {
+        height: 25px; width: hint.preferred-width + 16px;
+        x: root.edge < 0 ? 0px : root.edge > 0 ? root.width - self.width : (root.width - self.width)/2;
+        y: -49px; background: #0c1527fa; border-radius: 4px;
+        hint := Text { text: root.label; font-size: 12px; color: Theme.ink; }
+    }
+}
+
+component Track inherits Rectangle {
+    in property <float> value;
+    in property <bool> seek;
+    out property <bool> dragging: touch.pressed;
+    property <float> fraction: touch.pressed ? clamp(touch.mouse-x / root.width,0,1) : clamp(value,0,1);
+    height: 19px;
+    accessible-role: slider;
+    accessible-label: seek ? "Seek" : "Volume";
+    accessible-value: round(fraction * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-action-set-value(v) => { if v.is-float() {Video.command(root.seek ? "seek" : "volume",v.to-float()/100);} }
+    Rectangle { height: touch.has-hover ? 5px : 3px; border-radius: 2px; background: #a9b6c9a6; }
+    Rectangle { x: 0px; width: root.width * root.fraction; height: touch.has-hover ? 5px : 3px;
+        border-radius: 2px; background: Theme.accent; }
+    Rectangle { x: root.fraction * (root.width - self.width);
+        width: touch.has-hover || touch.pressed ? 13px : 10px; height: self.width;
+        border-radius: 7px; background: #fff; }
+    touch := TouchArea {
+        enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                Video.command(root.seek ? "seek" : "volume",clamp(self.mouse-x / root.width,0,1));
+            }
+        }
+        moved => {if self.pressed && !root.seek {Video.command("volume",root.fraction);}}
+    }
+}
+
+component Step inherits Rectangle {
+    in property <int> direction;
+    width: 32px; height: 32px;
+    accessible-role: button;
+    accessible-label: direction < 0 ? "Previous frame" : "Next frame";
+    accessible-action-default => { if !Library.blocked { Video.command("step",direction); } }
+    background: t.has-hover ? #25415e : transparent; border-radius: 4px;
+    Image {source: root.direction < 0 ? @image-url("icons/before.svg") : @image-url("icons/after.svg");
+        width: 19px; height: 19px; colorize: Theme.accent; }
+    if t.has-hover: Rectangle { y: -49px; width: 128px; height: 25px; border-radius: 4px;
+        background: #101c30; Text { text: root.direction < 0 ? "Previous frame  ," : "Next frame  .";
+            color: Theme.ink; font-size: 12px; } }
+    t := TouchArea {
+        enabled: !Library.blocked; mouse-cursor: MouseCursor.pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                Video.hold = root.direction; Video.command("step",root.direction);
+            }
+            if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { Video.hold = 0; }
+        }
+    }
+}
+
+export component Transport inherits Rectangle {
+    in property <bool> fullscreen;
+    out property <bool> busy: seek.dragging || Video.over-controls || Video.keyboard-focus;
+    property <bool> small: self.width < 790px;
+    background: @linear-gradient(180deg,transparent,#030914d9 50%,#030812fa);
+    TouchArea { y: 24px; height: parent.height - self.y; }
+    seek := Track {
+        x: 18px; y: parent.height - 68px; width: parent.width - 36px;
+        value: Video.fraction; seek: true;
+    }
+    Tool { x: 12px; y: parent.height - 43px; edge: -1;
+        label: Video.muted ? "Unmute  M" : "Mute  M";
+        glyph: Video.muted || Video.volume==0 ? @image-url("icons/muted.svg") : @image-url("icons/speaker.svg");
+        invoked => { Video.command("mute",0); } }
+    if !small: Track { x: 51px; y: parent.height - 36px; width: 76px;
+        value: Video.muted ? 0 : Video.volume; }
+    Text { x: root.small ? 50px : 143px; y: parent.height - 43px; height: 32px;
+        text: Video.clock; font-size: root.small ? 12px : 14px; color: Theme.ink; vertical-alignment: center; }
+    HorizontalLayout {
+        x: (parent.width - self.width)/2; y: parent.height - 43px; height: 32px;
+        width: 188px; spacing: 4px;
+        Tool { label: "Previous video  Ctrl+←"; glyph: @image-url("icons/previous.svg");
+            quiet: !Video.can-previous; interactive: !Library.blocked && Video.can-previous;
+            invoked => { Video.command("neighbor",-1); } }
+        if Video.playing: Tool { label: "Back 10 seconds  J"; glyph: @image-url("icons/rewind.svg");
+            invoked => { Video.command("skip",-10); } }
+        if !Video.playing: Step { direction: -1; }
+        Rectangle { width: 44px; height: 32px;
+            Rectangle { width: 40px; height: 40px; border-radius: 20px;
+                background: toggle.hot ? #3471ff : Theme.primary; }
+            toggle := Tool { label: Video.ended ? "Replay" : Video.playing ? "Pause  Space" : "Play  Space";
+                glyph: Video.ended ? @image-url("icons/reload.svg") : Video.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg");
+                invoked => {Video.command("toggle",0);} }
+        }
+        if !Video.playing: Step { direction: 1; }
+        if Video.playing: Tool { label: "Forward 10 seconds  L"; glyph: @image-url("icons/forward-ten.svg");
+            invoked => { Video.command("skip",10); } }
+        Tool { label: "Next video  Ctrl+→"; glyph: @image-url("icons/next.svg");
+            quiet: !Video.can-next; interactive: !Library.blocked && Video.can-next;
+            invoked => { Video.command("neighbor",1); } }
+    }
+    HorizontalLayout {
+        x: parent.width - self.width - 12px; y: parent.height - 43px; height: 32px;
+        width: (root.small ? 136px : 172px) + (Video.rate == 1 ? 0px : 36px); spacing: 4px;
+        if Video.rate != 1: Tool { label: "Reset speed to 1×"; glyph: @image-url("icons/reload.svg");
+            invoked => { Video.command("rate",1); } }
+        Action { width: 60px; label: Video.rate + "×"; active: Video.menu; type-size: 15px;
+            interactive: !Library.blocked; invoked => { Video.menu = !Video.menu; } }
+        Tool { label: "Files"; glyph: @image-url("icons/folder.svg"); invoked => { Video.command("files",0); } }
+        if !root.small: Tool { label: "File info  I"; glyph: @image-url("icons/info.svg");
+            active: Video.info; invoked => { Video.info = !Video.info; } }
+        Tool { label: "Fullscreen  F11"; edge: 1; glyph: root.fullscreen ? @image-url("icons/shrink.svg") : @image-url("icons/full.svg");
+            invoked => {Video.command("fullscreen",0);} }
+    }
+}

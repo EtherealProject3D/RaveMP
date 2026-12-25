@@ -97,6 +97,7 @@ pub struct Browser {
 #[derive(Clone, Copy, PartialEq)]
 pub enum Move {
     Visit,
+    Neighbor(bool),
     Back,
     Forward,
     Refresh,

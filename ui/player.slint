@@ -1,0 +1,85 @@
+import { Theme, Action } from "controls.slint";
+import { Library } from "library.slint";
+import { Video } from "video-state.slint";
+import { Transport } from "transport.slint";
+
+export component Player inherits Rectangle {
+    in property <bool> fullscreen;
+    background: #000;
+    property <int> activity: Video.activity;
+    property <int> generation: Video.generation;
+    property <int> hold: Video.hold;
+    property <int> ticks;
+    property <bool> awake: true;
+    property <bool> show: !root.fullscreen || root.awake || !Video.playing || Video.menu || bar.busy || Library.blocked;
+    changed activity => { root.awake=true; root.ticks=0; }
+    changed generation => { single.running=false; Video.hold=0; }
+    changed hold => {root.repeating=false;}
+    property <bool> repeating;
+    Timer {
+        interval: 500ms; running: root.fullscreen && Video.playing && root.awake;
+        triggered => { root.ticks += 1; if root.ticks >= 4 {root.awake=false;} }
+    }
+    Timer {
+        interval: root.repeating ? 200ms : 400ms;
+        running: root.hold != 0 && !Video.playing && !Library.blocked;
+        triggered => { root.repeating=true; Video.command("step",root.hold); }
+    }
+    single := Timer {
+        interval: 300ms; running: false;
+        triggered => {self.running=false; if !Library.blocked {Video.command("toggle",0);} }
+    }
+    if Video.frame.width > 0: Image {
+        source: Video.frame; image-fit: contain; width: root.width; height: root.height;
+        accessible-label: Video.title;
+    }
+    Text { text: Video.notice; font-size: 15px; color: Theme.ink; }
+    property <float> aspect: Video.frame.width / max(1,Video.frame.height);
+    TouchArea {
+        width: min(root.width,root.height * root.aspect);
+        height: min(root.height,root.width / max(0.001,root.aspect));
+        enabled: !Library.blocked;
+        mouse-cursor: root.show ? MouseCursor.default : MouseCursor.none;
+        clicked => {
+            if Video.menu { Video.menu=false; }
+            else if single.running {single.running=false;Video.command("fullscreen",0);}
+            else {single.running=true;}
+        }
+        scroll-event(e) => {
+            if e.delta-y != 0px { Video.command("volume",Video.volume + (e.delta-y > 0px ? 0.05 : -0.05)); }
+            return accept;
+        }
+    }
+    if Video.info: Rectangle {
+        x: 14px; y: 14px; width: min(420px,root.width - 32px); height: 66px;
+        background: #060f1eea; border-width: 1px; border-color: Theme.rule; border-radius: 7px;
+        Text { x: 12px; y: 9px; width: parent.width - 55px; height: 22px; overflow: elide;
+            text: Video.title; color: Theme.ink; font-weight: 600; font-size: 15px; }
+        Text { x: 12px; y: 34px; height: 21px; width: parent.width - 26px; overflow: elide;
+            text: Video.frame.width + " × " + Video.frame.height + "    ·    " + Video.decoder;
+            color: Theme.accent; font-size: 13px; }
+        Action { x: parent.width - 36px; y: 5px; width: 30px; height: 30px;
+            glyph: @image-url("icons/close.svg"); label: "Close info"; icon-only: true;
+            interactive: !Library.blocked; invoked => {Video.info=false;} }
+    }
+    bar := Transport {
+        fullscreen: root.fullscreen;
+        width: root.width; height: 95px; y: root.height - self.height;
+        opacity: root.show ? 1 : 0;
+        animate opacity { duration: 170ms; }
+    }
+    if Video.menu: Rectangle {
+        TouchArea {clicked => {Video.menu=false;}}
+        Rectangle {
+            width: 188px; height: 190px; x: root.width - self.width - 14px; y: root.height - self.height - 69px;
+            border-radius: 8px; border-width: 1px; border-color: #415270; background: #091425fc;
+            TouchArea {}
+            Text { x: 13px; y: 9px; height: 21px; text: "Playback speed"; color: Theme.ink; font-size: 14px; font-weight: 600; }
+            for rate[i] in [0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0]: Action {
+                x: 9px + mod(i,2)*86px; y: 38px + floor(i/2)*36px; width: 82px; height: 33px;
+                label: rate + "×"; active: Video.rate == rate; outlined: self.active;
+                interactive: !Library.blocked; invoked => {Video.command("rate",rate);}
+            }
+        }
+    }
+}

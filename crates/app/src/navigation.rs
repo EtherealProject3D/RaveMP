@@ -1,5 +1,5 @@
 use crate::{
-    Library, MainWindow,
+    Library, MainWindow, Video,
     browser::{self, Listing, Move},
     selection::Section,
     state::{State, places},
@@ -96,13 +96,26 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
         b.request = serial;
         b.loading = false;
         b.install(target.folder, target.listing, action);
+        let autoplay = match action {
+            Move::Neighbor(playing) => playing,
+            _ => true,
+        };
+        if target.section == Section::Video && target.file.is_none() {
+            ui.global::<Video>().set_browsing(true);
+        }
         let reveal = target.file.is_some();
         if let Some(file) = target.file {
-            b.message = format!(
-                "{}   ·   Selected   ·   Media playback and viewing coming soon",
-                browser::title(&file)
-            );
+            b.message = format!("{}   ·   Selected", browser::title(&file));
             b.selected = Some(file.clone());
+            if target.section == Section::Video {
+                let session = &mut *s;
+                session.player.load(
+                    &ui,
+                    &file,
+                    &session.browsers[Section::Video as usize].listing.files,
+                    autoplay,
+                );
+            }
             s.remember(&ui, file);
         }
         if s.active == target.section {
