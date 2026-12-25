@@ -22,6 +22,10 @@ Full and compact audio are two layouts of one playback session. Make every audio
 
 Previous and Next stay in the active media category. The image viewer can include or exclude specific image formats. The video player supports speed changes and stepping one frame backward or forward while paused. Let users customize keyboard and mouse bindings, including two bindings for the same action.
 
+## Licensing
+
+Use [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`) for RAVE MP software and Cargo license metadata. Keep the name, logo and app icon under the [branding terms](BRANDING.md). Isolate brand assets and product naming so forks can replace them without changing playback or navigation logic.
+
 ## Visual identity
 
 The project name is **RAVE MP**. The user chose **B — Motion** after comparing all four designs in the interface mockups. Use the angled cobalt play stack with two cyan bars and the 3A lettering for future design work.

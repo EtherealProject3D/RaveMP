@@ -8,7 +8,8 @@
   A Windows media viewer for photos, video and music, planned in Rust.<br>
   <a href="PRODUCT-PLAN.md">Product plan</a> ·
   <a href="Branding/Interface-Mockups/Screens/B-Motion-Options-Files-Home.png">Options preview</a> ·
-  <a href="AGENTS.md">Development guidelines</a>
+  <a href="AGENTS.md">Development guidelines</a> ·
+  <a href="#license-and-branding">License</a>
 </p>
 
 **Project status — Design and planning.** The images below are interface mockups. There is no application build to download yet.
@@ -43,3 +44,9 @@ The compact layout keeps playback controls within reach while you work. Expand t
 </p>
 
 See the [first-release plan](PRODUCT-PLAN.md) for confirmed behavior, proposed defaults and open design decisions.
+
+## License and branding
+
+RAVE MP is a free and open-source project. Its software is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Official Windows releases will be free to download, with corresponding source code available.
+
+The RAVE MP name, logo and app icon have [separate branding terms](BRANDING.md). You can credit RAVE MP and share unchanged official releases with their original branding. Give modified builds you distribute their own identity unless you have permission to use ours.

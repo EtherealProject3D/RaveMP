@@ -4,6 +4,7 @@
 
 ## Confirmed requirements
 
+- Release RAVE MP software under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Make official Windows builds available at no charge and publish the corresponding source code. Keep the name, logo and app icon under [separate branding terms](BRANDING.md) so users can distinguish official releases from forks.
 - One Windows app handles images, videos, and audio. **Previous and Next stay in the active category**, regardless of how the user invokes them.
 - Users can switch directly between **Home, Audio, Video and Images**. Leaving a section pauses playback and keeps the current position. All four sections share a visual design and navigation, with dedicated controls for each media type.
 - Audio, Video and Images share a built-in [Files panel](#files-panel). File listings and search results show only supported files for the active viewer.
@@ -299,6 +300,10 @@ When a slider or menu has keyboard focus, its own controls take priority. Never 
 Start compatibility testing with JPEG, PNG, WebP, GIF, MP4, MKV, MOV, MP3, FLAC and WAV. Track video and audio codecs separately from file extensions. Confirm priorities for HEIC, AVIF, RAW, HDR, animated images and subtitles before promising support.
 
 **Later candidates** — Optional thumbnail strip, slideshows, timeline previews, picture-in-picture, playlist import and export, and library organization tools. Editing media, cloud accounts and automatic library scans are outside the first release.
+
+## Release preparation
+
+Before distributing a Windows build, check the licenses of bundled libraries, media plugins, codecs and assets. Include the GPL text and required third-party notices. Publish the matching source and build instructions alongside each release. Keep the product name, logo and icon easy for downstream builds to replace.
 
 ## Decisions to discuss first
 
