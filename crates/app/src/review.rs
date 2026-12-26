@@ -107,16 +107,33 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         });
         return Ok(());
     }
+    if tag.starts_with("format") {
+        let gif = tag == "formatGIF";
+        let w = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_millis(1050), move || {
+            let ui = w.unwrap();
+            let p = ui.global::<crate::Photo>();
+            assert!(p.get_frame().size().width > 0);
+            if gif {
+                assert!(p.get_animation_index() > 0);
+            }
+        });
+    }
     let delay = if tag.starts_with("photo") {
         photos::prepare(ui, &tag)
     } else if tag.starts_with("video") {
         let case = tag.clone();
         let weak = ui.as_weak();
-        slint::Timer::single_shot(Duration::from_millis(900), move || {
-            let Some(ui) = weak.upgrade() else { return };
-            review_video(&ui, &case);
-        });
-        if tag.starts_with("videoBench") {
+        slint::Timer::single_shot(
+            Duration::from_millis(if tag == "videoTracks" { 2600 } else { 900 }),
+            move || {
+                let Some(ui) = weak.upgrade() else { return };
+                review_video(&ui, &case);
+            },
+        );
+        if tag == "videoTracks" {
+            4050
+        } else if tag.starts_with("videoBench") {
             8500
         } else if tag == "videoClicks" {
             4600
@@ -186,6 +203,22 @@ fn review_video(ui: &MainWindow, case: &str) {
     let v = ui.global::<Video>();
     let command = |name: &str, value| v.invoke_command(name.into(), value);
     match case {
+        "videoTracks" => {
+            use slint::Model;
+            assert_eq!(v.get_audio_tracks().row_count(), 2);
+            assert_eq!(v.get_subtitles().row_count(), 2);
+            command("audio", 1.);
+            command("subtitles", 0.);
+            command("subtitles", 1.);
+            v.set_info(true);
+            let w = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(850), move || {
+                let ui = w.unwrap();
+                let v = ui.global::<Video>();
+                assert_eq!(v.get_audio_index(), 1);
+                assert_eq!(v.get_sub_index(), 1);
+            });
+        }
         "videoClicks" => check_clicks(ui),
         "videoContinue" => {
             ui.invoke_navigate(0);

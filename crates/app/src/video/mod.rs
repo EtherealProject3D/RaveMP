@@ -4,6 +4,7 @@ mod playback;
 mod present;
 #[cfg(test)]
 mod tests;
+mod tracks;
 mod worker;
 
 use crate::{
@@ -19,7 +20,8 @@ use std::{
 
 #[derive(Debug)]
 pub enum Command {
-    Open(PathBuf, bool),
+    Open(PathBuf, bool, bool),
+    Track(bool, i32),
     Play(bool),
     Rate(f64),
     Seek(f64),
@@ -90,7 +92,13 @@ impl Player {
         v.set_ended(false);
         v.set_clock("00:00 / --:--".into());
         v.set_notice("Opening video…".into());
-        self.send(Command::Open(path.to_owned(), autoplay));
+        v.set_subtitles(Default::default());
+        v.set_audio_tracks(Default::default());
+        self.send(Command::Open(
+            path.to_owned(),
+            autoplay,
+            ui.global::<crate::Settings>().get_force_software(),
+        ));
     }
 
     pub fn current_path(&self) -> Option<&Path> {

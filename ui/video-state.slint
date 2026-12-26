@@ -1,4 +1,8 @@
 export global Video {
+    in property <[string]> audio-tracks;
+    in property <[string]> subtitles;
+    in property <int> audio-index;
+    in property <int> sub-index;
     in property <int> generation;
     in property <bool> loaded;
     in property <bool> over-controls;

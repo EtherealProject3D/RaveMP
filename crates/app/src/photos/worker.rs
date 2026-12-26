@@ -67,6 +67,13 @@ impl Worker {
                     }
                     photo.set_loading(false);
                 });
+                if let Some(frames) = super::animation::read(&req.path, current) {
+                    let _ = weak.upgrade_in_event_loop(move |ui| {
+                        if ui.global::<Photo>().get_generation() == id {
+                            super::animation::play(&ui, id, std::rc::Rc::new(frames), 0);
+                        }
+                    });
+                }
                 for path in req.neighbors {
                     if !current() || budget == 0 {
                         break;
@@ -87,6 +94,7 @@ impl Worker {
         photo.set_generation(id);
         photo.set_loading(list.len() != 0);
         photo.set_cached(false);
+        photo.set_animation_index(0);
         photo.set_notice("".into());
         if let Some(item) = list.at(0) {
             let neighbors = [direction, -direction]

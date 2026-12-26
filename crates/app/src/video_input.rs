@@ -27,6 +27,7 @@ pub fn bind(ui: &MainWindow, state: State) {
                 }
                 Command::Play(playing)
             }
+            "audio" | "subtitles" => Command::Track(name == "subtitles", value as i32),
             "seek" => Command::Seek(value.clamp(0., 1.) as f64),
             "skip" => Command::Skip(value as i64),
             "rate" => {

@@ -14,3 +14,7 @@ Use copies of representative media. Record the build, monitor scale, device, res
 ## H · Equalizer and track details
 
 - [ ] **P0 · Listening check.** At low volume, try a familiar recording on speakers and headphones. Compare Flat, Voice, bass boost, bypass, seek, compact mode and the next track. Listen for clicks, clipping and dropouts. Automated checks are muted and cannot establish sound quality.
+
+## I · Video tracks and image formats
+
+- [ ] **P1 · Real media.** Use a multilingual video with dialogue and embedded or sidecar subtitles. Switch language, disable and re-enable subtitles, seek, step backward and change speed. Verify speech, lip sync and subtitle timing, including non-Latin text. Repeat with software decoding on a second GPU. The local test uses silent audio tracks and generated captions.

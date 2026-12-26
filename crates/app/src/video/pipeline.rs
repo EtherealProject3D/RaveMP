@@ -4,6 +4,7 @@ use std::path::Path;
 pub struct Pipeline {
     pub play: gst::Element,
     pub sink: gst_app::AppSink,
+    pub software: bool,
     pub bus: gst::Bus,
 }
 
@@ -15,6 +16,9 @@ impl Drop for Pipeline {
 
 impl Pipeline {
     pub fn new(path: &Path, inspect: bool) -> Result<Self, String> {
+        Self::build(path, inspect, false)
+    }
+    pub fn build(path: &Path, inspect: bool, software: bool) -> Result<Self, String> {
         gst::init().map_err(|e| e.to_string())?;
         let uri = gst::glib::filename_to_uri(path, None).map_err(|e| e.to_string())?;
         let caps;
@@ -32,23 +36,29 @@ impl Pipeline {
             builder = builder.caps(&caps);
         }
         let sink = builder.build();
-        let mut factory = gst::ElementFactory::make("playbin3")
+        let flags = super::tracks::flags(software, true);
+        let mut factory = gst::ElementFactory::make(if inspect { "playbin3" } else { "playbin" })
             .property("uri", uri.as_str())
             .property("video-sink", &sink)
-            .property_from_str(
-                "flags",
-                if inspect {
-                    "video"
-                } else {
-                    "video+audio+soft-volume+deinterlace"
-                },
-            );
+            .property_from_str("flags", if inspect { "video" } else { &flags });
         if !inspect && let Ok(tempo) = gst::ElementFactory::make("scaletempo").build() {
             factory = factory.property("audio-filter", tempo);
         }
+        let sidecar = path.with_extension("srt");
+        if !inspect
+            && sidecar.is_file()
+            && let Ok(uri) = gst::glib::filename_to_uri(&sidecar, None)
+        {
+            factory = factory.property("suburi", uri.to_string());
+        }
         let play = factory.build().map_err(|e| e.to_string())?;
         let bus = play.bus().ok_or("Missing playback bus")?;
-        Ok(Self { play, sink, bus })
+        Ok(Self {
+            play,
+            sink,
+            bus,
+            software,
+        })
     }
 
     pub fn set(&self, state: State) -> Result<(), String> {

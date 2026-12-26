@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 · I · Video tracks and image formats
+
+Added track selection, local SRT detection, a software decoder fallback, animated GIFs and support for ICO, TGA and Netpbm files.
+
 ## 0.8.0 · H · Equalizer and track details
 
 Added ten-band audio processing before spectrum analysis, saved curves, presets, bypass, album folder art, bitrate and richer current-track rows.

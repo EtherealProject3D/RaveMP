@@ -19,6 +19,7 @@ pub struct Behavior {
     pub arrows: bool,
     pub neighbor: i32,
     pub layout: i32,
+    pub software: bool,
     pub mini: bool,
 }
 impl Default for Behavior {
@@ -38,6 +39,7 @@ impl Default for Behavior {
             arrows: false,
             neighbor: 0,
             layout: 0,
+            software: false,
             mini: false,
         }
     }
@@ -69,6 +71,7 @@ fn draft(ui: &MainWindow, p: &Preferences, page: i32) {
         editor::arrows(ui, false);
     }
     if page <= 0 {
+        o.set_software(b.software);
         o.set_pin(page < 0 && ui.get_pinned());
     }
     if page < 0 || page == 1 {
@@ -101,6 +104,7 @@ fn draft(ui: &MainWindow, p: &Preferences, page: i32) {
 pub fn live(ui: &MainWindow, s: &Session) {
     let o = ui.global::<Settings>();
     let b = &s.prefs.behavior;
+    o.set_force_software(b.software);
     o.set_wrapping(b.wrap);
     o.set_stepping(b.hold);
     o.set_switch_arrows(b.arrows);
@@ -136,6 +140,7 @@ fn apply(ui: &MainWindow, s: &mut Session) {
         s.resume.clear();
     }
     let b = &mut s.prefs.behavior;
+    b.software = o.get_software();
     b.wrap = o.get_wrap();
     b.hold = o.get_hold();
     b.arrows = o.get_arrows();

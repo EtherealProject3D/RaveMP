@@ -56,6 +56,9 @@ export component Options inherits Rectangle {
         if Settings.page==0: Rectangle {
             y: 65px; height: 176px;
             Label { x: 0px; y: 0px; text: "Always on top for this session"; }
+            Label {x: 0px; y: 144px; text: "Software video decoding"; }
+            Switch {x: 238px; y: 144px; checked: Settings.software; label: "Use software decoding"; toggle=>{Settings.software=!Settings.software;}}
+            Label {x: 0px; y: 183px; text: "Use this for decoder or driver issues. Takes effect on the next video."; color: #a8bdd8; }
             Switch { x: 238px; y: 0px; checked: Settings.pin; label: "Always on top";toggle => {Settings.pin=!Settings.pin;} }
             Label { x: 0px; y: 57px; text: "Ctrl+O   Open file          Ctrl+Shift+O   Open folder"; color: #a8bdd8; }
             Label { x: 0px; y: 86px; text: "F11   Fullscreen           Esc   Close menu or leave fullscreen"; color: #a8bdd8; }

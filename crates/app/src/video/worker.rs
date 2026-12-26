@@ -99,10 +99,15 @@ pub(super) fn run(weak: slint::Weak<MainWindow>, rx: mpsc::Receiver<(i32, Comman
         let result = (|| -> Result<bool, String> {
             if let Some((id, command)) = cmd {
                 match command {
-                    Command::Open(path, autoplay) => {
+                    Command::Open(path, autoplay, software) => {
                         generation = id;
                         player = None;
-                        let mut p = Playback::load(path, volume, muted)?;
+                        let mut p = if software {
+                            Playback::open(path, volume, muted, true)
+                        } else {
+                            Playback::load(path, volume, muted)
+                        }?;
+                        super::tracks::publish(&weak, id, &p);
                         decoder = p.pipeline.decoder();
                         p.play(autoplay)?;
                         player = Some(p);
@@ -128,6 +133,10 @@ pub(super) fn run(weak: slint::Weak<MainWindow>, rx: mpsc::Receiver<(i32, Comman
                         };
                         match command {
                             Command::Play(on) => p.play(on)?,
+                            Command::Track(sub, index) => {
+                                p.select(sub, index)?;
+                                super::tracks::publish(&weak, generation, p);
+                            }
                             Command::Seek(value) => {
                                 p.seek((p.duration as f64 * value) as u64, p.rate)?
                             }

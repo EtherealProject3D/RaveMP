@@ -28,7 +28,7 @@ export component FilterMenu inherits Rectangle {
     background: #01061566;
     TouchArea { clicked => {Photo.menu=false;} }
     Rectangle {
-        width: 326px; height: 150px + Photo.rows.length * 30px;
+        width: 326px; height: 150px + min(5,Photo.rows.length) * 30px;
         background: #0b1424; border-width: 1px; border-color: #415270; border-radius: 10px;
         TouchArea {}
         Text { x: 18px; y: 13px; height: 24px; text: "Image formats"; font-size: 17px; font-weight: 600; color: Theme.ink; }
@@ -40,7 +40,7 @@ export component FilterMenu inherits Rectangle {
             invoked => {Photo.command("mode",i);}
         }
         for item[i] in Photo.rows: Action {
-            x: 14px; y: 84px + i * 30px; width: parent.width - 28px; height: 30px;
+            x: 14px + floor(i/5)*149px; y: 84px + mod(i,5) * 30px; width: Photo.rows.length>5 ? 146px : parent.width - 28px; height: 30px;
             label: item.title; icon-only: true; active: item.checked;
             invoked => { Photo.command("check",i); }
             Rectangle {

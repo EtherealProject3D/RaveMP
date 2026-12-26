@@ -1,3 +1,4 @@
+import { Select } from "settings-widgets.slint";
 import { Keys } from "bindings.slint";
 import { Settings } from "settings.slint";
 import { Theme, Action } from "controls.slint";
@@ -31,15 +32,17 @@ export component Player inherits Rectangle {
         interval: 300ms; running: false;
         triggered => {self.running=false; if !Library.blocked {Keys.surface("Left click");} }
     }
+    property <length> picture-height: root.height - (!root.fullscreen && Video.sub-index>0 && Video.subtitles.length>1 ? 72px : 0px);
     if Video.frame.width > 0: Image {
-        source: Video.frame; image-fit: contain; width: root.width; height: root.height;
+        source: Video.frame; image-fit: contain; width: root.width; y: 0px; height: root.picture-height;
         accessible-label: Video.title;
     }
     Text { text: Video.notice; font-size: 15px; color: Theme.ink; }
     property <float> aspect: Video.frame.width / max(1,Video.frame.height);
     TouchArea {
-        width: min(root.width,root.height * root.aspect);
-        height: min(root.height,root.width / max(0.001,root.aspect));
+        width: min(root.width,root.picture-height * root.aspect);
+        y: (root.picture-height - self.height)/2;
+        height: min(root.picture-height,root.width / max(0.001,root.aspect));
         enabled: !Library.blocked;
         mouse-cursor: root.show ? MouseCursor.default : MouseCursor.none;
         pointer-event(e) => {
@@ -58,7 +61,9 @@ export component Player inherits Rectangle {
         }
     }
     if Video.info: Rectangle {
-        x: 14px; y: 14px; width: min(420px,root.width - 32px); height: 66px;
+        x: 14px; y: 14px; width: min(420px,root.width - 32px); height: Video.audio-tracks.length>1 || Video.subtitles.length>1 ? 106px : 66px;
+        if Video.audio-tracks.length>1: Select {x: 12px; y: 64px; width: parent.width/2 - 18px; items: Video.audio-tracks; selected: Video.audio-index; pick(i)=>{Video.command("audio",i);}}
+        if Video.subtitles.length>1: Select {x: parent.width/2 + 6px; y: 64px; width: parent.width/2 - 18px;items: Video.subtitles; selected: Video.sub-index; pick(i)=>{Video.command("subtitles",i);}}
         background: #060f1eea; border-width: 1px; border-color: Theme.rule; border-radius: 7px;
         Text { x: 12px; y: 9px; width: parent.width - 55px; height: 22px; overflow: elide;
             text: Video.title; color: Theme.ink; font-weight: 600; font-size: 15px; }

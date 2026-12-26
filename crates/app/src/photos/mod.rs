@@ -1,3 +1,4 @@
+mod animation;
 mod decode;
 pub mod filter;
 mod input;

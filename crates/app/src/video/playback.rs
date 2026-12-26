@@ -13,6 +13,7 @@ pub struct Playback {
     pub duration: u64,
     pub position: u64,
     pub rate: f64,
+    pub captions: bool,
     pub running: bool,
     pub ended: bool,
     pub image: Option<Pixels>,
@@ -23,7 +24,18 @@ pub struct Playback {
 
 impl Playback {
     pub fn load(path: PathBuf, volume: f64, muted: bool) -> Result<Self, String> {
-        let pipeline = Pipeline::new(&path, false)?;
+        Self::open(path.clone(), volume, muted, false).or_else(|primary| {
+            Self::open(path, volume, muted, true).map_err(|second| {
+                if primary == second {
+                    primary
+                } else {
+                    format!("{primary} · Software fallback failed ({second})")
+                }
+            })
+        })
+    }
+    pub fn open(path: PathBuf, volume: f64, muted: bool, software: bool) -> Result<Self, String> {
+        let pipeline = Pipeline::build(&path, false, software)?;
         pipeline.play.set_property("volume", volume);
         pipeline.play.set_property("mute", muted);
         pipeline.set(State::Paused)?;
@@ -40,6 +52,7 @@ impl Playback {
             duration,
             position: timestamp(&sample).unwrap_or(0),
             rate: 1.,
+            captions: true,
             running: false,
             ended: false,
             image,

@@ -18,7 +18,10 @@ impl Section {
             Self::Home => &[],
             Self::Audio => &["mp3", "flac", "wav", "ogg", "m4a", "aac", "opus"],
             Self::Video => &["mp4", "mkv", "mov", "avi", "wmv", "webm", "m4v"],
-            Self::Images => &["jpg", "jpeg", "png", "gif", "webp", "bmp"],
+            Self::Images => &[
+                "jpg", "jpeg", "png", "gif", "webp", "bmp", "ico", "ppm", "pgm", "pbm", "pnm",
+                "tga",
+            ],
         }
     }
 

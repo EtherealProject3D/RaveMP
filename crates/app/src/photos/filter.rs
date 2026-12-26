@@ -18,6 +18,9 @@ fn format(path: &Path) -> &'static str {
         "webp" => "WebP",
         "gif" => "GIF",
         "bmp" => "BMP",
+        "ico" => "ICO",
+        "ppm" | "pgm" | "pbm" | "pnm" => "PNM",
+        "tga" => "TGA",
         _ => "",
     }
 }
@@ -57,7 +60,7 @@ impl Filter {
             }
         }
         // A global filter may refer to a format absent from this directory.
-        for name in ["JPEG", "PNG", "WebP", "GIF", "BMP"] {
+        for name in ["JPEG", "PNG", "WebP", "GIF", "BMP", "ICO", "PNM", "TGA"] {
             if self.selected.iter().any(|s| s == name) {
                 counts.entry(name).or_insert(0);
             }
