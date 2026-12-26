@@ -12,6 +12,7 @@ pub fn bind(ui: &MainWindow, state: State) {
     ui.global::<Photo>().on_command(move |name, value| {
         let Some(ui) = weak.upgrade() else { return };
         let mut s = state.borrow_mut();
+
         if ui.get_show_options() {
             match name.as_str() {
                 "persistence" => s.persistence(&ui, value),

@@ -83,8 +83,7 @@ impl Player {
         v.set_menu(false);
         v.set_playing(autoplay);
         v.set_title(browser::title(path).into());
-        v.set_can_previous(self.current > 0);
-        v.set_can_next(self.current + 1 < self.queue.len());
+        self.boundaries(ui);
         v.set_frame(Default::default());
         v.set_fraction(0.);
         v.set_rate(1.);
@@ -98,7 +97,22 @@ impl Player {
         self.queue.get(self.current).map(PathBuf::as_path)
     }
 
-    pub fn adjacent(&self, delta: i32) -> Option<PathBuf> {
+    pub fn boundaries(&self, ui: &MainWindow) {
+        let v = ui.global::<Video>();
+        let wrap = ui.global::<crate::Settings>().get_wrapping();
+        v.set_can_previous(self.adjacent(-1, wrap).is_some());
+        v.set_can_next(self.adjacent(1, wrap).is_some());
+    }
+    pub fn adjacent(&self, delta: i32, wrap: bool) -> Option<PathBuf> {
+        if wrap && self.queue.len() > 1 {
+            return self
+                .queue
+                .get(
+                    (self.current as i64 + i64::from(delta)).rem_euclid(self.queue.len() as i64)
+                        as usize,
+                )
+                .cloned();
+        }
         self.queue
             .get(self.current.checked_add_signed(delta as isize)?)
             .cloned()

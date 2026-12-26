@@ -54,6 +54,7 @@ export component Files inherits Rectangle {
             interactive: !Library.blocked && Library.can-forward; invoked => {Library.go("forward",0);} }
         Tool { label: "Up one folder"; glyph: @image-url("icons/up.svg"); quiet: Library.at-pc;
             interactive: !Library.blocked && !Library.at-pc; invoked => {Library.go("up",0);} }
+        if !root.home: Tool { label: "Home folder"; glyph: @image-url("icons/home.svg"); invoked => {Library.go("home",0);} }
         Tool { label: "This PC"; glyph: @image-url("icons/pc.svg"); invoked => {Library.go("pc",0);} }
         Rectangle {
             horizontal-stretch: 1;

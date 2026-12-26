@@ -60,10 +60,18 @@ pub fn bind(ui: &MainWindow, state: State) {
                 Command::Close
             }
             "neighbor" => {
-                let dest = state.borrow().player.adjacent(value as i32);
+                let dest = state
+                    .borrow()
+                    .player
+                    .adjacent(value as i32, ui.global::<crate::Settings>().get_wrapping());
+                let play = match state.borrow().prefs.behavior.neighbor {
+                    1 => true,
+                    2 => false,
+                    _ => v.get_playing(),
+                };
                 if let Some(path) = dest {
                     v.set_hold(0);
-                    navigation::open(&ui, state.clone(), path, Move::Neighbor(v.get_playing()));
+                    navigation::open(&ui, state.clone(), path, Move::Neighbor(play));
                 }
                 return;
             }
@@ -145,7 +153,7 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
             } else {
                 1.
             };
-            if mods.control_key() {
+            if mods.control_key() || ui.global::<crate::Settings>().get_switch_arrows() {
                 ("neighbor", delta)
             } else {
                 ("skip", delta * 10.)

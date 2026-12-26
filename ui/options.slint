@@ -1,0 +1,71 @@
+import { ScrollView } from "std-widgets.slint";
+import { Settings } from "settings.slint";
+import { FolderOptions } from "options-files.slint";
+import { Theme,Action } from "controls.slint";
+import { Select,Switch,Label } from "settings-widgets.slint";
+
+component Behavior inherits Rectangle {
+    for name[i] in ["When switching videos","Video arrow keys","Hold to repeat frame steps","At first or last file","Open audio in","Remember image filters"]: Rectangle {
+        y: i*49px; height: 49px;
+        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.rule; }
+        Label { x: 0px; width: parent.width - 202px; text: name; }
+        Select { x: parent.width - 192px; width: 192px;
+            items: i==0 ? ["Keep play state","Always play","Always pause"] : i==1 ? ["Seek 10 seconds","Switch videos"] :
+                i==2 ? ["Off","On"] : i==3 ? ["Stop","Wrap around"] : i==4 ? ["Full player","Compact player","Last layout"] :
+                ["Reset","Per folder","All folders"];
+            selected: i==0 ? Settings.neighbor : i==1 ? (Settings.arrows ? 1 : 0) : i==2 ? (Settings.hold ? 1 : 0) :
+                i==3 ? (Settings.wrap ? 1 : 0) : i==4 ? Settings.layout : Settings.filter;
+            pick(n) => {
+                if i==0 {Settings.neighbor=n;} else if i==1 {Settings.arrows=n==1;} else if i==2 {Settings.hold=n==1;}
+                else if i==3 {Settings.wrap=n==1;} else if i==4 {Settings.layout=n;} else {Settings.filter=n;}
+            }
+        }
+    }
+    Label { x: 0px; y: 308px; text: "Per-folder filters store paths separately from recent files."; font-size: 13px; }
+    Action { x: 0px; y: 342px; width: 210px; height: 32px; outlined: true;
+        label: Settings.forget ? "Undo clear on Apply" : "Clear saved folder filters";
+        invoked => {Settings.forget=!Settings.forget;} }
+}
+export component Options inherits Rectangle {
+    background: #080d17;
+    property <length> side: self.width<760px ? 62px : clamp(self.width*0.195,160px,235px);
+    property <[string]> pages: ["General","Files & Home","Behavior"];
+    TouchArea {}
+    Image { x: 15px; y: 12px; width: 106px; height: 18px; source: @image-url("wordmark.png"); image-fit: contain; }
+    Label { y: 0px; height: 42px; text: "Options"; font-size: 17px; }
+    Action { x: parent.width - 42px; y: 2px; width: 40px; height: 38px; danger: true; icon-only: true; label: "Close";
+        glyph: @image-url("icons/close.svg"); invoked => {Settings.command("cancel",0);} }
+    Rectangle { y: 42px; height: 1px; background: Theme.rule; }
+    Rectangle { x: root.side; y: 43px; height: root.height - 108px; width: 1px; background: Theme.rule; }
+    for name[i] in root.pages: Action {
+        x: 9px; y: 57px+i*45px; width: root.side - 18px; height: 42px;
+        label: name; active: i==Settings.page; type-size: 15px; icon-only: root.side<100px;
+        glyph: i==0 ? @image-url("icons/gear.svg") : i==1 ? @image-url("icons/folder.svg") : i==2 ? @image-url("icons/filter.svg") : @image-url("icons/list.svg");
+        background: self.active ? #0e2c50 : self.hot ? #152238 : transparent;
+        if self.active: Rectangle { x: 0px; width: 4px; border-radius: 2px; background: Theme.accent; }
+        invoked => { Settings.page=i; }
+    }
+    ScrollView {
+        x: root.side + 22px; y: 46px; height: root.height - 115px; width: root.width - self.x - 12px;
+        content-width: self.width; content-height: max(460px,self.height);
+        Label { x: 0px; y: 9px; text: root.pages[Settings.page]; font-weight: 700; font-size: 28px; }
+        if Settings.page==1: FolderOptions { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
+        if Settings.page==2: Behavior { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
+        if Settings.page==0: Rectangle {
+            y: 65px; height: 176px;
+            Label { x: 0px; y: 0px; text: "Always on top for this session"; }
+            Switch { x: 238px; y: 0px; checked: Settings.pin; label: "Always on top";toggle => {Settings.pin=!Settings.pin;} }
+            Label { x: 0px; y: 57px; text: "Ctrl+O   Open file          Ctrl+Shift+O   Open folder"; color: #a8bdd8; }
+            Label { x: 0px; y: 86px; text: "F11   Fullscreen           Esc   Close menu or leave fullscreen"; color: #a8bdd8; }
+        }
+    }
+    Rectangle { y: root.height - 65px; height: 1px; background: Theme.rule; }
+    Action { x: 14px; y: parent.height - 49px; width: 142px; height: 34px; label: "Restore defaults";
+        invoked => {Settings.command("reset",0);} }
+    Label { x: 162px; y: parent.height - 58px; height: 50px; width: parent.width - 405px; wrap: word-wrap;
+        text: Settings.error; font-size: 12px; color: #ffa9a8; }
+    Action { x: parent.width - 230px; y: parent.height - 49px; width: 100px; height: 34px; label: "Cancel";
+        outlined: true; invoked => {Settings.command("cancel",0);} }
+    Action { x: parent.width - 116px; y: parent.height - 49px; width: 100px; height: 34px; label: "Apply";
+        primary: true; invoked => {Settings.command("apply",0);} }
+}

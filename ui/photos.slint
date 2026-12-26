@@ -1,3 +1,4 @@
+import { Settings } from "settings.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
 import { Photo } from "photo-state.slint";
@@ -53,9 +54,9 @@ export component Photos inherits Rectangle {
                 invoked => {Library.pick(0);} }
         }
     }
-    if Photo.position>1: Arrow { x: 10px; y: (canvas.height - self.height)/2;
+    if Photo.position>1 || (Settings.wrapping && Photo.count>1): Arrow { x: 10px; y: (canvas.height - self.height)/2;
         direction: -1; opacity: root.awake ? 1 : 0; animate opacity {duration: 160ms;} }
-    if Photo.position<Photo.count: Arrow { x: root.width - self.width - 10px; y: (canvas.height - self.height)/2;
+    if Photo.position<Photo.count || (Settings.wrapping && Photo.count>1): Arrow { x: root.width - self.width - 10px; y: (canvas.height - self.height)/2;
         direction: 1; opacity: root.awake ? 1 : 0; animate opacity {duration: 160ms;} }
     if Photo.info && !root.waiting: Rectangle {
         x: 14px; y: 13px; width: min(496px,root.width - 28px); height: 94px;

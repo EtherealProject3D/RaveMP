@@ -45,6 +45,16 @@ fn resolve(path: PathBuf, section: Section, shortcuts: Vec<PathBuf>) -> Result<T
 }
 
 pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
+    request(ui, state, path, action, None);
+}
+pub fn startup(ui: &MainWindow, state: State, path: PathBuf) {
+    let fallback = {
+        let s = state.borrow();
+        s.prefs.behavior.homes[s.active as usize].clone()
+    };
+    request(ui, state, path, Move::Visit, Some(fallback));
+}
+fn request(ui: &MainWindow, state: State, path: PathBuf, action: Move, fallback: Option<PathBuf>) {
     let (section, serial, shortcuts) = {
         let mut s = state.borrow_mut();
         s.serial += 1;
@@ -61,7 +71,22 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
     let weak = ui.as_weak();
     let (tx, rx) = futures_channel::oneshot::channel();
     std::thread::spawn(move || {
-        let _ = tx.send(resolve(path, section, shortcuts));
+        let result = if let Some(home) = fallback {
+            [path, home, PathBuf::new()]
+                .into_iter()
+                .find_map(|path| {
+                    if !path.as_os_str().is_empty() && !path.is_dir() {
+                        return None;
+                    }
+                    resolve(path, section, shortcuts.clone())
+                        .ok()
+                        .filter(|t| t.file.is_none())
+                })
+                .ok_or_else(|| "Unable to open viewer folder.".to_owned())
+        } else {
+            resolve(path, section, shortcuts)
+        };
+        let _ = tx.send(result);
     });
     let _task = slint::spawn_local(async move {
         let result = rx
@@ -108,6 +133,16 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
         {
             s.audio.panel(&ui, true, false);
         }
+        let i = target.section as usize;
+        s.started[i] = true;
+        if i > 0
+            && !target.folder.as_os_str().is_empty()
+            && s.prefs.behavior.resume[i]
+            && s.prefs.behavior.last[i] != target.folder
+        {
+            s.prefs.behavior.last[i] = target.folder.clone();
+            s.save();
+        }
         let b = &mut s.browsers[target.section as usize];
         b.request = serial;
         b.loading = false;
@@ -125,11 +160,15 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
             b.selected = Some(file.clone());
             if target.section == Section::Audio {
                 let session = &mut *s;
+                let first = !ui.global::<crate::Audio>().get_loaded();
                 session.audio.open(
                     &ui,
                     &file,
                     &session.browsers[Section::Audio as usize].listing.files,
                 );
+                if first && session.prefs.behavior.compact() {
+                    session.audio.compact(&ui);
+                }
             }
             if target.section == Section::Images {
                 let session = &mut *s;

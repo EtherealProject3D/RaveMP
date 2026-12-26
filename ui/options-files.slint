@@ -1,0 +1,50 @@
+import { Settings } from "settings.slint";
+import { Select,Switch,Label } from "settings-widgets.slint";
+import { Theme, Action } from "controls.slint";
+
+export component FolderOptions inherits Rectangle {
+    property <length> name-width: self.width<550px ? 38px : self.width*0.19;
+    property <length> menu: clamp(self.width*0.21,110px,180px);
+    property <length> path-width: self.width - name-width - menu*2 - 30px;
+    Label { x: 0px; y: 0px; text: "Viewer folders"; font-size: 20px; font-weight: 700; }
+    Label { x: 0px; y: 30px; text: "Choose where Files opens when RAVE MP starts."; }
+    HorizontalLayout {
+        y: 64px; height: 26px; spacing: 10px;
+        Label { text: root.name-width<50px ? "" : "Viewer"; width: root.name-width; font-weight: 700; }
+        Label { text: "Home folder"; width: root.path-width; font-weight: 700; }
+        Label { text: "On startup"; width: root.menu; font-weight: 700; }
+        Label { text: "View"; width: root.menu; font-weight: 700; }
+    }
+    for row[i] in Settings.folders: Rectangle {
+        y: 94px+i*47px; height: 47px;
+        Rectangle { y: 0px; height: 1px; background: Theme.rule; }
+        HorizontalLayout {
+            height: 31px; spacing: 10px;
+            Rectangle { width: root.name-width;
+                Image { x: 4px; width: 20px; height: 20px; colorize: Theme.ink;
+                    source: i==0 ? @image-url("icons/audio.svg") : i==1 ? @image-url("icons/video.svg") : @image-url("icons/images.svg"); }
+                if root.name-width>50px: Label { x: 36px; text: ["Audio","Video","Images"][i]; }
+            }
+            Rectangle { width: root.path-width; border-width: 1px; border-radius: 5px;
+                border-color: field.has-focus ? Theme.accent : #8994a8;
+                Text { x: 8px; visible: row.path=="" && !field.has-focus; text: "This PC"; font-size: 13px; color: #9baac7; }
+                field:=TextInput { x: 8px; width: parent.width - 44px; height: 30px; text: row.path; single-line: true;
+                    color: Theme.ink; vertical-alignment: center; font-size: 13px; accessible-label: "Home folder";
+                    edited => { Settings.folders[i].path=self.text; } }
+                Action { x: parent.width - 33px; height: 30px; width: 32px; label: "Browse"; icon-only: true;
+                    glyph: @image-url("icons/folder.svg"); invoked => { Settings.command("browse",i); } }
+            }
+            Select { width: root.menu; items: ["Home folder","Last folder"]; selected: row.last ? 1 : 0;
+                pick(n) => { Settings.folders[i].last=n==1; } }
+            Select { width: root.menu; items: ["Thumbnails","List","Details"]; selected: row.view;
+                pick(n) => { Settings.folders[i].view=n; } }
+        }
+    }
+    Rectangle { y: 235px; height: 1px; background: Theme.rule; }
+    Label { x: 0px; y: 248px; text: "Changes to the view in Files are remembered automatically."; font-size: 13px; color: #b8c5da; }
+    Label { x: 0px; y: 286px; text: "Home screen"; font-size: 20px; font-weight: 700; }
+    Label { x: 0px; y: 326px; text: "Show recent files on Home"; }
+    Switch { x: 238px; y: 323px; checked: Settings.recent; label: "Show recent files";toggle => { Settings.recent=!Settings.recent; } }
+    Action { x: 0px; y: 362px; width: 180px; height: 32px; outlined: true; type-size: 13px;
+        label: Settings.clear ? "Undo clear on Apply" : "Clear recent files";invoked => { Settings.clear=!Settings.clear; } }
+}

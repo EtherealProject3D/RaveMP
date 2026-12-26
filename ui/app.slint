@@ -19,6 +19,9 @@ import { Lists, Sheet, Song } from "playlists-state.slint";
 export { Lists, Sheet, Song }
 import { AudioPlayer } from "audio-player.slint";
 
+import { Options } from "options.slint";
+import { Settings,FolderChoice } from "settings.slint";
+export { Settings, FolderChoice }
 export component MainWindow inherits Window {
     title: "RAVE MP";
     icon: @image-url("app-icon.png");
@@ -55,7 +58,7 @@ export component MainWindow inherits Window {
         maximized: root.maximized;
         max-hover: root.max-hover;
         navigate(index) => { root.navigate(index); }
-        options => { Photo.menu=false; root.show-options = true; }
+        options => { Photo.menu=false; Settings.command("open",0); }
         minimize => { root.minimized = true; }
         maximize => { root.maximized = !root.maximized; }
         quit => { root.close(); }
@@ -117,67 +120,5 @@ export component MainWindow inherits Window {
                 horizontal-alignment: center; vertical-alignment: center; }
         }
     }
-    if root.show-options: Rectangle {
-        background: #00000090;
-        TouchArea { clicked => { root.show-options = false; } }
-        options := Rectangle {
-            property <bool> formats;
-            width: 390px; height: 336px;
-            border-radius: 14px; border-width: 1px; border-color: Theme.rule;
-            background: #0a1120;
-            TouchArea {}
-            VerticalLayout {
-                padding: 15px; spacing: 6px;
-                HorizontalLayout {
-                    Text { text: "Options"; color: Theme.ink; font-weight: 600; font-size: 22px; }
-                    Action { glyph: @image-url("icons/close.svg"); icon-only: true; width: 34px; height: 34px;
-                        label: "Close options"; invoked => { root.show-options = false; } }
-                }
-                HorizontalLayout {
-                    height: 32px; spacing: 5px;
-                    for tab[i] in ["General","Image filters"]: Action {
-                        label: tab; active: options.formats == (i==1); outlined: self.active;
-                        invoked => {options.formats=i==1;}
-                    }
-                }
-                if options.formats: VerticalLayout {
-                    spacing: 7px;
-                    Text { text: "When opening a folder"; height: 20px; font-size: 15px; color: Theme.ink; }
-                    Text { text: "Per-folder filters save folder paths on this PC, even when recent files are off.";
-                        wrap: word-wrap; font-size: 13px; color: #acbdd6; }
-                    for choice[i] in ["Reset filters (default)","Remember for each folder","Use one filter for all folders"]: Action {
-                        label: choice; type-size: 14px; active: Photo.persistence==i; outlined: self.active;
-                        height: 34px; invoked => {Photo.command("persistence",i);}
-                    }
-                    Action { label: "Clear saved folder filters (" + Photo.remembered + ")";
-                        height: 34px; interactive: Photo.remembered>0; quiet: !self.interactive;
-                        invoked => {Photo.command("forget",0);} }
-                }
-                if !options.formats: VerticalLayout {
-                    spacing: 5px;
-                    Action {
-                        label: root.pinned ? "Always on top   ·   On" : "Always on top   ·   Off";
-                        height: 42px; outlined: true;
-                        invoked => { root.pinned = !root.pinned; }
-                    }
-                    Action {
-                        label: Library.recent-enabled ? "Recent files   ·   On" : "Recent files   ·   Off";
-                        height: 36px; outlined: true;
-                        invoked => { Library.history(!Library.recent-enabled); }
-                    }
-                    Action { label: "Clear recent files"; height: 31px;
-                        invoked => { Library.clear-history(); } }
-                    for row in [
-                        {key: "Ctrl + O", action: "Open file"},
-                        {key: "Ctrl + Shift + O", action: "Open folder"},
-                        {key: "F11", action: "Toggle fullscreen"},
-                        {key: "Esc", action: "Close options or exit fullscreen"}
-                    ]: HorizontalLayout {
-                        Text { text: row.action; font-size: 14px; color: #c4d1e8; }
-                        Text { text: row.key; font-size: 14px; color: Theme.accent; horizontal-alignment: right; }
-                    }
-                }
-            }
-        }
-    }
+    if root.show-options: Options {}
 }

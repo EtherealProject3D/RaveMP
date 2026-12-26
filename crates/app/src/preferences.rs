@@ -10,6 +10,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Preferences {
+    pub behavior: crate::options::Behavior,
     pub audio_left: bool,
     pub panel: i32,
     pub pins: Vec<PathBuf>,
@@ -44,6 +45,7 @@ pub fn shortcuts() -> Vec<PathBuf> {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            behavior: Default::default(),
             audio_left: false,
             panel: 1,
             pins: shortcuts().into_iter().take(4).collect(),
@@ -91,6 +93,9 @@ impl Preferences {
 pub fn location() -> PathBuf {
     #[cfg(feature = "review")]
     if let Some(tag) = std::env::var_os("RAVE_REVIEW") {
+        if tag.to_string_lossy().starts_with("settings") {
+            return PathBuf::from("target/review/options-test.json");
+        }
         if tag.to_string_lossy().starts_with("photoPrefs") {
             return PathBuf::from("target/review/photo-settings.json");
         }

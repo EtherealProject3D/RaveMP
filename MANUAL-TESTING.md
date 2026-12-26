@@ -1,0 +1,8 @@
+# RAVE MP · Windows acceptance checks
+
+Use copies of representative media. Record the build, monitor scale, device, result and any unexpected behavior. P0 checks block a public release. P1 checks cover usability and hardware coverage. All items below still need a human pass.
+
+## F · Preferences
+
+- [ ] **P1 · Disconnected storage.** Pick a removable drive as the last folder and a local folder as home. Exit, unplug the drive, reopen and visit that viewer. Expect the home folder or This PC, a responsive window and no media autoplay. Reconnect and confirm the drive can be browsed. Requires physical media removal.
+- [ ] **P1 · Native folder picker.** Open the gear, browse to a folder with non-ASCII characters, cancel, then repeat with Apply. Only the second choice should survive restart. Check the Windows picker and keyboard focus on your desktop.

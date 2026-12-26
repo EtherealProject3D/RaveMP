@@ -72,6 +72,7 @@ pub fn bind(ui: &MainWindow) {
     session.dashboard(ui);
     session.image_options(ui);
     let state = Rc::new(RefCell::new(session));
+    crate::options::bind(ui, state.clone());
     crate::video_input::bind(ui, state.clone());
     crate::audio::bind(ui, state.clone());
     crate::photos::bind(ui, state.clone());
@@ -92,6 +93,14 @@ pub fn bind(ui: &MainWindow) {
     bind!(ui.on_navigate, |ui, state, index| {
         if let Some(&section) = Section::ALL.get(index as usize) {
             state.borrow_mut().switch(&ui, section);
+            let i = section as usize;
+            if section != Section::Home
+                && !state.borrow().started[i]
+                && !state.borrow().browsers[i].loading
+            {
+                let dest = state.borrow().prefs.behavior.startup(i);
+                crate::navigation::startup(&ui, state, dest);
+            }
         }
     });
     bind!(ui.on_pick, |ui, state, folder| {
@@ -118,6 +127,14 @@ pub fn bind(ui: &MainWindow) {
         s.save();
     });
     bind!(lib.on_go, |ui, state, action, index| {
+        if action == "home" {
+            let path = {
+                let s = state.borrow();
+                s.prefs.behavior.homes[s.active as usize].clone()
+            };
+            open(&ui, state, path, Move::Visit);
+            return;
+        }
         let dest = state.borrow().destination(&action, index as usize);
         if let Some((path, movement)) = dest {
             if action == "resume" && state.borrow().audio.current() == Some(path.as_path()) {
@@ -252,9 +269,9 @@ fn inputs(ui: &MainWindow, state: State) {
                 if event.state == ElementState::Pressed && !event.repeat =>
             {
                 match &event.logical_key {
-                    Key::Named(NamedKey::Escape) if ui.get_show_options() => {
-                        ui.set_show_options(false)
-                    }
+                    Key::Named(NamedKey::Escape) if ui.get_show_options() => ui
+                        .global::<crate::Settings>()
+                        .invoke_command("cancel".into(), 0),
                     Key::Named(NamedKey::F5) if !ui.get_show_options() => {
                         ui.global::<Library>().invoke_go("refresh".into(), 0)
                     }

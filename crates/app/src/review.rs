@@ -1,4 +1,5 @@
 mod audio;
+mod options;
 mod photos;
 use crate::{Library, MainWindow, Video};
 use slint::{ComponentHandle, RenderingState};
@@ -51,8 +52,13 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             );
         }
     })?;
+    if tag.starts_with("settings") {
+        options::run(ui, &tag);
+    }
     match tag.as_str() {
-        "options" => ui.set_show_options(true),
+        "options" => ui
+            .global::<crate::Settings>()
+            .invoke_command("open".into(), 0),
         "narrow" => ui.window().set_size(slint::LogicalSize::new(600., 360.)),
         "wide" => ui.window().set_size(slint::LogicalSize::new(1840., 1000.)),
         _ => (),

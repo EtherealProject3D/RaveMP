@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 · F · Options
+
+Added per-viewer startup choices and staged changes to Files, history, layout, frame stepping, video navigation and folder boundaries.
+
 ## 0.5.0 · Milestone E · Local prototype
 
 - Added saved playlists in both audio layouts. Create an empty list or copy the queue, add tracks, drag to reorder, rename and confirm deletion. Playback and saved order stay independent.

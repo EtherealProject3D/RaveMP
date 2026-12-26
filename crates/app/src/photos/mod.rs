@@ -108,7 +108,13 @@ impl Session {
     }
 
     fn select_image(&mut self, ui: &MainWindow, direction: isize) {
-        if !self.photos.list.advance(direction) {
+        let list = &mut self.photos.list;
+        let step = if self.prefs.behavior.wrap && list.len() > 1 && list.at(direction).is_none() {
+            -direction * (list.len() as isize - 1)
+        } else {
+            direction
+        };
+        if !list.advance(step) {
             return;
         }
         self.photos.display(ui, direction, true);
@@ -191,7 +197,7 @@ impl Session {
         }
     }
 
-    fn persistence(&mut self, ui: &MainWindow, mode: i32) {
+    pub(crate) fn persistence(&mut self, ui: &MainWindow, mode: i32) {
         let p = ui.global::<Photo>();
         let b = &self.browsers[Section::Images as usize];
         let (path, filter) = if p.get_loaded() && !p.get_browsing() {

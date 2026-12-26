@@ -1,0 +1,20 @@
+export struct FolderChoice { path:string, last:bool, view:int }
+export global Settings {
+    in-out property <int> page: 1;
+    in-out property <[FolderChoice]> folders;
+    in-out property <bool> recent;
+    in-out property <bool> pin;
+    in-out property <bool> clear;
+    in-out property <bool> forget;
+    in-out property <bool> hold;
+    in-out property <bool> arrows;
+    in-out property <bool> wrap;
+    in-out property <int> filter;
+    in-out property <int> layout;
+    in-out property <int> neighbor;
+    in-out property <string> error;
+    in property <bool> wrapping;
+    in property <bool> stepping: true;
+    in property <bool> switch-arrows;
+    callback command(string,int);
+}

@@ -60,9 +60,12 @@ impl Player {
         self.highlight(ui);
     }
 
-    fn highlight(&self, ui: &MainWindow) {
+    pub(crate) fn compact(&mut self, ui: &MainWindow) {
+        self.layout.toggle(ui);
+    }
+    pub(crate) fn highlight(&self, ui: &MainWindow) {
         let a = ui.global::<Audio>();
-        let wrap = a.get_repeat() == 1;
+        let wrap = a.get_repeat() == 1 || ui.global::<crate::Settings>().get_wrapping();
         a.set_index(self.queue.cursor as i32);
         a.set_previous(self.queue.adjacent(-1, wrap).is_some());
         a.set_next(self.queue.adjacent(1, wrap).is_some());

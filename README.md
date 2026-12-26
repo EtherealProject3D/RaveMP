@@ -22,6 +22,10 @@ Choose **Open folder** to fill the browser. Click **Files** to collapse or reope
 
 Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video or audio track paused and reopens older selections. Enable **Recent files** under the gear menu’s **General** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
 
+### F · Options
+
+Open the gear for Files & Home. Each viewer can open its home folder or last successfully visited folder. A blank home path means This PC. The house button goes home immediately. Startup folder changes apply on the next launch. Behavior controls video navigation, frame repeat, wrapping, image filters and the initial audio layout. Apply saves the draft, Cancel discards it and Restore defaults resets just the visible page. Last-folder mode saves paths independently of recent files.
+
 ### Playing audio
 
 Open a local MP3, FLAC, WAV, Ogg, M4A, AAC or Opus file. Playback starts with the audio files in that folder in natural order. Click the inward arrows above the album artwork area or press **Ctrl+M** for the compact player. Use the outward arrows to return. The pin keeps the window on top. In compact mode, click the RAVE MP logo to reach Files, the spectrum switch and other sections. Leaving Audio pauses playback.

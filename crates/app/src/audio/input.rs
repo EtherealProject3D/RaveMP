@@ -54,7 +54,11 @@ pub fn bind(ui: &MainWindow, state: State) {
                     .worker
                     .send(id, Command::Volume(a.get_volume().into(), a.get_muted()));
             }
-            "compact" => s.audio.layout.toggle(&ui),
+            "compact" => {
+                s.audio.compact(&ui);
+                s.prefs.behavior.mini = a.get_compact();
+                s.save();
+            }
             "fullscreen" if !a.get_compact() => {
                 ui.window().set_fullscreen(!ui.window().is_fullscreen())
             }
@@ -96,7 +100,10 @@ pub fn bind(ui: &MainWindow, state: State) {
             "next" | "end" => {
                 let automatic = name == "end";
                 let step = if value < 0. { -1 } else { 1 };
-                if let Some(index) = s.audio.queue.adjacent(step, a.get_repeat() == 1) {
+                if let Some(index) = s.audio.queue.adjacent(
+                    step,
+                    a.get_repeat() == 1 || (!automatic && s.prefs.behavior.wrap),
+                ) {
                     s.track(&ui, index, a.get_playing() || a.get_failed());
                 } else if automatic {
                     a.set_playing(false);

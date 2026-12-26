@@ -1,3 +1,4 @@
+import { Settings } from "settings.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
 import { Video } from "video-state.slint";
@@ -22,7 +23,7 @@ export component Player inherits Rectangle {
     }
     Timer {
         interval: root.repeating ? 200ms : 400ms;
-        running: root.hold != 0 && !Video.playing && !Library.blocked;
+        running: Settings.stepping && root.hold != 0 && !Video.playing && !Library.blocked;
         triggered => { root.repeating=true; Video.command("step",root.hold); }
     }
     single := Timer {
