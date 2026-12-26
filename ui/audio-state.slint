@@ -1,0 +1,34 @@
+export global Audio {
+    in property <int> generation;
+    in property <bool> loaded;
+    in property <bool> playing;
+    in property <bool> failed;
+    in property <bool> ended;
+    in property <bool> compact;
+    in property <bool> files;
+    in property <bool> queue;
+    in property <bool> left;
+    in property <bool> spectrum: true;
+    in-out property <bool> menu;
+    in property <bool> previous;
+    in property <bool> next;
+    in property <int> index;
+    in property <[string]> tracks;
+    in property <bool> shuffle;
+    in property <int> repeat;
+    in property <bool> muted;
+    in property <float> volume: 0.70;
+    in property <float> position;
+    in property <float> duration;
+    in property <[float]> bands;
+    in property <string> elapsed;
+    in property <string> total;
+    in property <string> title;
+    in property <string> artist;
+    in property <string> album;
+    in property <string> codec;
+    in property <string> details;
+    in property <string> status;
+    in property <image> cover;
+    callback command(string,float);
+}

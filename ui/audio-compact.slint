@@ -1,0 +1,64 @@
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+import { Tool, Artwork, Spectrum, Transport } from "audio-controls.slint";
+
+component Caption inherits Tool {
+    width: 30px; height: 22px; glyph-size: 14px;
+}
+
+export component Compact inherits Rectangle {
+    in-out property <bool> pinned;
+    callback minimize();
+    callback quit();
+    callback navigate(int);
+    height: 150px;
+    background: #080d16;
+    Rectangle {
+        y: 0px; height: 23px; background: #0c121e;
+        Action { x: 5px; width: 104px; height: 22px; label: "Player menu"; icon-only: true;
+            invoked => { Audio.menu = !Audio.menu; }
+            Image { x: 6px; width: 81px; height: 13px; source: @image-url("wordmark.png"); image-fit: contain; }
+            Image { x: 90px; width: 10px; height: 10px; source: @image-url("icons/down.svg"); colorize: #aebad1; }
+        }
+        HorizontalLayout {
+            x: parent.width - 120px; width: 120px; height: 22px;
+            Caption { label: "Always on top"; active: root.pinned; glyph: @image-url("icons/pin.svg");
+                invoked => { root.pinned = !root.pinned; } }
+            Caption { label: "Expand"; command: "compact"; glyph: @image-url("icons/expand.svg"); }
+            Caption { label: "Minimize"; glyph: @image-url("icons/minimize.svg"); invoked => { root.minimize(); } }
+            Caption { label: "Close"; glyph: @image-url("icons/close.svg"); danger: true; invoked => { root.quit(); } }
+        }
+        Rectangle { y: 22px; height: 1px; background: #283041; }
+    }
+    Artwork { x: 12px; y: 31px; width: 64px; height: 61px; border-radius: 5px; }
+    Rectangle {
+        x: 89px; y: 31px; height: 61px; width: Audio.spectrum ? 136px : 306px;
+        Text { y: 0px; height: 21px; letter-spacing: 0.55px; width: parent.width; font-size: 17px; font-weight: 700;
+            text: Audio.title; color: Theme.ink; overflow: elide; }
+        Text { y: 21px; height: 17px; letter-spacing: 0.4px; width: parent.width; font-size: 13px;
+            text: Audio.artist; color: #d0d3dc; overflow: elide; }
+        Text { y: 39px; height: 14px; width: parent.width; font-size: 10px;
+            text: Audio.status!="" ? Audio.status : Audio.codec + (Audio.details=="" ? "" : "   ·   "+ Audio.details);
+            color: #a6adbf; overflow: elide; }
+    }
+    if Audio.spectrum: Spectrum { x: 229px; y: 43px; width: 164px; height: 38px; }
+    Rectangle { x: 405px; y: 44px; width: 1px; height: 34px; background: #424a5a; }
+    Rectangle { x: 408px; y: 40px; width: 70px; height: 36px;
+        Text { y: 0px; height: 20px; font-size: Audio.position >= 3600000 ? 13px : 17px;
+            text: Audio.elapsed; letter-spacing: 1px; color: #28edf9; font-weight: 500; }
+        Text { y: 20px; height: 16px; font-size: 12.5px; letter-spacing: 0.8px; text: Audio.total; color: #969eb0; }
+    }
+    Transport { y: 94px; }
+    if Audio.menu: Rectangle {
+        y: 24px; height: 70px; background: #0b1423;
+        TouchArea {}
+        HorizontalLayout {
+            padding: 7px; spacing: 3px;
+            for name[i] in ["Home","Video","Images"]: Action {
+                label: name; type-size: 13px; invoked => { root.navigate(i==0 ? 0 : i+1); }
+            }
+            Action { label: "Files"; active: Audio.files; type-size: 13px; invoked => { Audio.command("files",0); } }
+            Action { label: "Spectrum"; active: Audio.spectrum; type-size: 13px; invoked => { Audio.command("spectrum",0); } }
+        }
+    }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · Milestone D · Local prototype
+
+- Added full and compact audio playback, embedded cover art, track metadata, a live spectrum and shared transport controls. Returning from another section keeps the current track paused.
+- Added a temporary audio-only queue with shuffle, repeat, ordering, removal, a remembered dock side and additions from Files.
+- Added local audio fixtures and release checks for continuity, queue transitions, pointer controls and visual comparison. See the [D review](docs/Milestone-D.md).
+
 ## 0.3.0 · Milestone C · Local prototype
 
 - Added a still-image viewer for JPEG, PNG, WebP, GIF and BMP with orientation handling, Fit, actual pixels, cursor-centered zoom, bounded pan, temporary rotation, file info and fullscreen.

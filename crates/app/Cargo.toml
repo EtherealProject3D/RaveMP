@@ -12,6 +12,7 @@ publish = false
 review = ["slint/unstable-wgpu-30"]
 
 [dependencies]
+fastrand = "2.5"
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 gst-video = { package = "gstreamer-video", version = "0.25", features = ["v1_24"] }

@@ -13,15 +13,19 @@ import { Photo, FormatRow } from "photo-state.slint";
 import { FilterMenu } from "photo-filter.slint";
 export { Photo, FormatRow }
 
+import { Audio } from "audio-state.slint";
+export { Audio }
+import { AudioPlayer } from "audio-player.slint";
+
 export component MainWindow inherits Window {
     title: "RAVE MP";
     icon: @image-url("app-icon.png");
     default-font-family: "Segoe UI";
     no-frame: true;
-    min-width: 600px;
-    min-height: 360px;
-    preferred-width: 960px;
-    preferred-height: 575px;
+    min-width: Audio.compact ? 480px : 600px;
+    min-height: Audio.compact ? 150px : 360px;
+    preferred-width: Audio.compact ? 480px : 960px;
+    preferred-height: Audio.compact ? 150px : 575px;
     background: Theme.panel;
     in property <int> current;
     property <bool> blocked: root.show-options || Photo.menu;
@@ -41,8 +45,8 @@ export component MainWindow inherits Window {
     header := Header {
         y: 0px;
         width: parent.width;
-        height: root.full-screen ? 0px : Theme.title-height;
-        visible: !root.full-screen;
+        height: root.full-screen || Audio.compact ? 0px : Theme.title-height;
+        visible: !root.full-screen && !Audio.compact;
         wordmark: root.brand;
         current: root.current;
         interactive: !root.show-options;
@@ -68,7 +72,14 @@ export component MainWindow inherits Window {
         if body.playing-video: Player { fullscreen: root.full-screen; }
         property <bool> showing-image: root.current == 3 && Photo.loaded && !Photo.browsing;
         if body.showing-image: Photos { fullscreen: root.full-screen; }
-        if !body.showing-image && !body.playing-video && (root.current != 0 || Library.panel != 0): Files {
+        property <bool> playing-audio: root.current == 1 && Audio.loaded;
+        if body.playing-audio: AudioPlayer {
+            pinned <=> root.pinned; fullscreen: root.full-screen;
+            minimize => { root.minimized = true; }
+            quit => { root.close(); }
+            navigate(i) => { root.navigate(i); }
+        }
+        if !body.playing-audio && !body.showing-image && !body.playing-video && (root.current != 0 || Library.panel != 0): Files {
             width: parent.width; height: body.height - body.dash-height;
             y: body.dash-height;
         }

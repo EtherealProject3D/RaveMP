@@ -10,6 +10,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Preferences {
+    pub audio_left: bool,
     pub panel: i32,
     pub pins: Vec<PathBuf>,
     pub views: [i32; 4],
@@ -43,6 +44,7 @@ pub fn shortcuts() -> Vec<PathBuf> {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            audio_left: false,
             panel: 1,
             pins: shortcuts().into_iter().take(4).collect(),
             views: [0, 1, 2, 0],

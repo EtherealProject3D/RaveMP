@@ -73,6 +73,7 @@ pub fn bind(ui: &MainWindow) {
     session.image_options(ui);
     let state = Rc::new(RefCell::new(session));
     crate::video_input::bind(ui, state.clone());
+    crate::audio::bind(ui, state.clone());
     crate::photos::bind(ui, state.clone());
     let lib = ui.global::<Library>();
     // Every callback owns only a weak window reference.
@@ -119,6 +120,11 @@ pub fn bind(ui: &MainWindow) {
     bind!(lib.on_go, |ui, state, action, index| {
         let dest = state.borrow().destination(&action, index as usize);
         if let Some((path, movement)) = dest {
+            if action == "resume" && state.borrow().audio.current() == Some(path.as_path()) {
+                state.borrow_mut().switch(&ui, Section::Audio);
+                ui.global::<crate::Audio>().set_files(false);
+                return;
+            }
             if action == "resume" && state.borrow().photos.current() == Some(path.as_path()) {
                 ui.global::<Photo>().set_browsing(false);
                 state.borrow_mut().switch(&ui, Section::Images);
@@ -218,7 +224,8 @@ fn inputs(ui: &MainWindow, state: State) {
         let Some(ui) = weak.upgrade() else {
             return EventResult::Propagate;
         };
-        if crate::video_input::handle(&ui, event, modifiers)
+        if crate::audio::handle(&ui, event, modifiers)
+            || crate::video_input::handle(&ui, event, modifiers)
             || crate::photos::handle(&ui, event, modifiers)
         {
             return EventResult::PreventDefault;

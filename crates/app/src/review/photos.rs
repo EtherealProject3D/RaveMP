@@ -1,4 +1,4 @@
-mod pointer;
+pub(super) mod pointer;
 use crate::{Library, MainWindow, Photo};
 use slint::{ComponentHandle, Model, Timer};
 use std::{

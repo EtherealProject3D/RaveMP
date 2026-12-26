@@ -116,6 +116,13 @@ unsafe extern "system" fn frame_proc(
                 return 0;
             }
         }
+        if msg == WM_NCLBUTTONDBLCLK
+            && (*ptr)
+                .upgrade()
+                .is_some_and(|ui| ui.global::<crate::Audio>().get_compact())
+        {
+            return 0;
+        }
         if msg == WM_NCDESTROY {
             RemoveWindowSubclass(hwnd, Some(frame_proc), id);
             drop(Box::from_raw(ptr));
@@ -130,6 +137,14 @@ unsafe extern "system" fn frame_proc(
                 if ScreenToClient(hwnd, &mut p) != 0 {
                     let scale = ui.window().scale_factor();
                     let size = ui.window().size().to_logical(scale);
+                    if ui.global::<crate::Audio>().get_compact() {
+                        let (x, y) = (p.x as f32 / scale, p.y as f32 / scale);
+                        return if y < 23. && x > 112. && x < size.width - 120. {
+                            HTCAPTION as LRESULT
+                        } else {
+                            HTCLIENT as LRESULT
+                        };
+                    }
                     let frame = Frame {
                         width: size.width,
                         height: size.height,

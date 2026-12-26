@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone C · Image viewing.** Browse local photos, zoom into details, filter by format and switch between photos and video in the same window. The Audio section supports browsing and selection. Audio playback is planned for Milestone D. The images below are design references.
+**Milestone D · Audio playback.** Open music, photos and videos in one window. Switch between full and compact Audio with one shared queue. The images below are design references.
 
 ## Try the prototype
 
@@ -20,7 +20,26 @@ To build from source, use 64-bit Windows with the Rust MSVC toolchain, Visual St
 
 Choose **Open folder** to fill the browser. Click **Files** to collapse or reopen it. The diagonal arrows maximize the panel within Home or restore the split view. The app remembers the last layout. Use **+** to pin a folder or the pushpin to toggle the current location. Removing a pin leaves the folder intact.
 
-Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video paused and reopens older selections. Enable **Recent files** under the gear menu’s **General** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video or audio track paused and reopens older selections. Enable **Recent files** under the gear menu’s **General** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+
+### Playing audio
+
+Open a local MP3, FLAC, WAV, Ogg, M4A, AAC or Opus file. Playback starts with the audio files in that folder in natural order. Click the inward arrows above the album artwork area or press **Ctrl+M** for the compact player. Use the outward arrows to return. The pin keeps the window on top. In compact mode, click the RAVE MP logo to reach Files, the spectrum switch and other sections. Leaving Audio pauses playback.
+
+Open **Queue** to play a row, reorder tracks, remove other entries or dock the full queue on either side. Choose **Add files**, select a track and click **+ Queue** to append it without interrupting playback. Double-clicking a file starts a fresh folder queue. Shuffle keeps the current track and disables manual ordering until turned off. Repeat cycles through off, all and one. The queue lasts until you close the track, open another file in Audio or quit.
+
+| Action | Shortcut |
+| --- | --- |
+| Toggle layout | Ctrl+M |
+| Play or pause | Space |
+| Previous or next track | Left or Right, mouse back or forward |
+| Skip ten seconds | J or L |
+| Volume or mute | Up or Down, M |
+| Queue or Files | Q or F |
+| Close the menu or panel | Esc |
+| Close playback and clear the queue | Ctrl+W |
+
+While Files is open, use its search and selection keys or the player buttons. **Ctrl+M** still switches layouts. Click the spectrum to hide it for more title space in compact mode. Restore it from the logo menu or the full player’s spectrum button. See the [Milestone D review](docs/Milestone-D.md) for playback checks and limitations.
 
 ### Viewing images
 
@@ -84,13 +103,13 @@ Imagine opening a photo in a folder full of pictures, video clips and music. **N
 
 Each viewer will have a [Files panel](Branding/Interface-Mockups/Screens/B-Motion-Files-Views.png) that shows just the relevant media. Choose a home folder or reopen the last folder, and remember List, Details or Thumbnails separately for each viewer. Assign up to two keyboard or mouse shortcuts to each action.
 
-## A closer look at Audio
+## Audio design references
 
-Dock playlists on either side and browse files on the other. Drag tracks into a saved playlist while the current song keeps playing.
+The current build has a temporary queue and Files. The planned playlist editor will support saved playlists and side-by-side browsing.
 
 ![Full audio layout with the Night Drive playlist on the left and Files on the right](Branding/Interface-Mockups/Screens/B-Motion-Audio-Files-Left-Playlist.png)
 
-The compact layout keeps playback controls within reach while you work. Expand the [queue](Branding/Interface-Mockups/Screens/B-Motion-Audio-Queue.png), [playlists](Branding/Interface-Mockups/Screens/B-Motion-Audio-Playlists.png) or [equalizer](Branding/Interface-Mockups/Screens/B-Motion-Audio-Equalizer.png) when you need them.
+The planned compact layout includes the [queue](Branding/Interface-Mockups/Screens/B-Motion-Audio-Queue.png), [playlists](Branding/Interface-Mockups/Screens/B-Motion-Audio-Playlists.png) or [equalizer](Branding/Interface-Mockups/Screens/B-Motion-Audio-Equalizer.png) when you need them.
 
 <p align="center">
   <img src="Branding/Interface-Mockups/Screens/B-Motion-Compact-Audio.png" width="640" alt="Compact RAVE MP audio player with artwork, spectrum and playback controls">

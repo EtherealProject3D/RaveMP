@@ -1,0 +1,65 @@
+import { ScrollView } from "std-widgets.slint";
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+import { Tool } from "audio-controls.slint";
+
+export component QueuePanel inherits Rectangle {
+    background: #0b101b;
+    Rectangle { y: 0px; height: 1px; background: Theme.rule; }
+    HorizontalLayout {
+        x: 14px; y: 9px; width: parent.width - 24px; height: 32px; spacing: 6px;
+        Text { text: "Queue"; color: Theme.ink; font-size: 17px; font-weight: 700; }
+        Text { text: Audio.tracks.length + (Audio.tracks.length==1 ? " track" : " tracks");
+            color: #a9b7d1; font-size: 12px; horizontal-stretch: 1; }
+        if !Audio.compact: Action {
+            label: Audio.left ? "Dock right" : "Dock left"; type-size: 12px;
+            invoked => { Audio.command("dock",0); }
+        }
+        Tool { label: "Close queue"; glyph: @image-url("icons/close.svg"); glyph-size: 16px; command: "queue"; }
+    }
+    Rectangle { x: 14px; width: parent.width - 28px; y: 47px; height: 1px; background: Theme.rule; }
+    Rectangle { x: 14px; width: 54px; y: 45px; height: 3px; background: Theme.accent; }
+    property <int> selected: Audio.index;
+    changed selected => { reveal(); }
+    changed height => { reveal(); }
+    function reveal() {
+        list.content-y = min(0px,clamp(list.content-y,-root.selected*44px,list.height - (root.selected+1)*44px));
+    }
+    property <int> first: max(0,floor(-list.content-y / 44px));
+    list := ScrollView {
+        x: 8px; y: 56px; height: parent.height - 104px; width: parent.width - 16px;
+        content-width: self.width;
+        content-height: max(self.height,Audio.tracks.length*44px);
+        for offset in min(max(0,Audio.tracks.length - root.first),ceil(self.height/44px)+1): Rectangle {
+            property <int> i: root.first + offset;
+            x: 0px; y: i*44px; width: list.width - 10px;
+            height: 44px; border-radius: 6px;
+            property <bool> current: Audio.index == i;
+            background: self.current ? #11294b : pick.has-hover ? #192435 : transparent;
+            Text { x: 8px; width: 25px; color: parent.current ? Theme.accent : #90a0b9;
+                font-size: 12px; text: i+1; }
+            Text { x: 36px; width: parent.width - 130px; color: parent.current ? Theme.accent : Theme.ink;
+                text: parent.current ? Audio.title : Audio.tracks[i]; font-size: 14px; overflow: elide;
+                font-weight: parent.current ? 700 : 500; }
+            pick := TouchArea {
+                accessible-role: button;
+                accessible-label: Audio.tracks[i];
+                accessible-action-default => { Audio.command("choose",i); }
+                mouse-cursor: pointer; clicked => { Audio.command("choose",i); }
+            }
+            HorizontalLayout {
+                x: parent.width - 90px; width: 90px; height: 30px;
+                Tool { command: "up"; value: i; label: "Move up"; width: 30px; height: 30px; glyph-size: 14px;
+                    glyph: @image-url("icons/up.svg"); quiet: Audio.shuffle || i==0; }
+                Tool { command: "down"; value: i; label: "Move down"; width: 30px; height: 30px; glyph-size: 14px;
+                    glyph: @image-url("icons/down.svg"); quiet: Audio.shuffle || i+1==Audio.tracks.length; }
+                Tool { command: "remove"; value: i; label: "Remove"; width: 30px; height: 30px; glyph-size: 13px;
+                    glyph: @image-url("icons/close.svg"); quiet: i==Audio.index; }
+            }
+        }
+    }
+    Action { x: 10px; y: parent.height - 41px; width: 112px; height: 34px;
+        glyph: @image-url("icons/plus.svg"); label: "Add files"; active: true;
+        invoked => { Audio.command("files",0); } }
+    if Audio.shuffle: Text { x: 130px; y: parent.height - 34px; text: "Shuffle on"; color: #adc1df; font-size: 13px; }
+}

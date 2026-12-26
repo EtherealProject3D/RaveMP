@@ -23,6 +23,7 @@ fn labels(names: impl Iterator<Item = String>) -> ModelRc<SharedString> {
 }
 
 pub struct Session {
+    pub audio: crate::audio::Player,
     pub photos: crate::photos::Viewer,
     pub player: crate::video::Player,
     pub active: Section,
@@ -57,6 +58,7 @@ impl Session {
             });
         });
         Self {
+            audio: crate::audio::Player::new(ui),
             photos: crate::photos::Viewer::new(ui),
             player: crate::video::Player::new(ui),
             active: Section::Home,
@@ -85,6 +87,9 @@ impl Session {
         let lib = ui.global::<Library>();
         self.current().offset = lib.get_offset();
         if section != self.active {
+            if self.active == Section::Audio {
+                self.audio.pause(ui);
+            }
             if self.active == Section::Video {
                 self.player.pause(ui);
             }

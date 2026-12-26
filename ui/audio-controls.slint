@@ -1,0 +1,124 @@
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+import { Library } from "library.slint";
+
+export component Tool inherits Action {
+    in property <string> command;
+    in property <float> value;
+    icon-only: true;
+    width: 32px; height: 32px;
+    glyph-size: Audio.compact ? 19px : 22px;
+    interactive: !Library.blocked && !self.quiet;
+    if self.hot && self.command != "" && !Audio.compact: Rectangle {
+        y: root.command=="compact" || root.command=="spectrum" ? root.height + 2px : -30px;
+        x: root.command=="compact" || root.command=="fullscreen" ? root.width - self.width :
+            root.command=="mute" ? 0px : (root.width - self.width)/2;
+        width: tip.preferred-width + 14px; height: 24px; border-radius: 4px; background: #050b16;
+        tip := Text { text: root.label; font-size: 12px; color: Theme.ink; }
+    }
+    invoked => { Audio.command(root.command,root.value); }
+}
+
+export component Artwork inherits Rectangle {
+    border-radius: 7px; clip: true;
+    background: @linear-gradient(135deg,#073f9a,#0b1743 60%,#1638ad);
+    if Audio.cover.width > 0: Image {
+        source: Audio.cover; width: parent.width; height: parent.height; image-fit: cover;
+    }
+    if Audio.cover.width == 0: Image {
+        source: @image-url("icons/audio.svg"); colorize: Theme.accent;
+        width: parent.width * 0.46; height: self.width;
+    }
+}
+
+export component Spectrum inherits Rectangle {
+    accessible-role: button; accessible-label: "Hide spectrum";
+    accessible-action-default => { Audio.command("spectrum",0); }
+    for i in 21: Rectangle {
+        x: i * root.width / 21; width: root.width / 21 * 0.8;
+        property <int> level: Audio.bands.length > i ? round(Audio.bands[i]*12) : 0;
+        for j in 12: Rectangle {
+            visible: j < parent.level;
+            y: root.height - (j + 1)*root.height/12 + 1px;
+            height: root.height / 12 - max(1px,root.height/45);
+            background: rgb(14,76+j*15,255-j);
+        }
+    }
+    TouchArea { enabled: !Library.blocked; mouse-cursor: pointer; clicked => { Audio.command("spectrum",0); } }
+}
+
+component Slider inherits Rectangle {
+    in property <bool> seek;
+    property <float> value: seek ? Audio.position/max(1,Audio.duration) : Audio.volume;
+    property <float> fraction: touch.pressed ? clamp(touch.mouse-x / self.width,0,1) : clamp(value,0,1);
+    height: 17px;
+    accessible-role: slider;
+    accessible-label: seek ? "Seek" : "Volume";
+    accessible-value: round(fraction*100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-action-set-value(v) => { if v.is-float() { Audio.command(root.seek ? "seek" : "volume",v.to-float()/100); } }
+    Rectangle {
+        height: touch.has-hover ? 4px : 2.5px; border-radius: 2px; background: #838a99;
+        Rectangle { x: 0px; width: root.fraction * parent.width; background: #22e8f6; border-radius: 2px; }
+    }
+    Rectangle {
+        x: root.fraction * (root.width - self.width);
+        width: touch.has-hover || touch.pressed ? 12px : root.seek ? (Audio.compact ? 8px : 11px) : 7px;
+        height: self.width; border-radius: 6px; background: root.seek ? #25effa : #fff;
+    }
+    touch := TouchArea {
+        enabled: !Library.blocked && (!root.seek || Audio.duration>0); mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                Audio.command(root.seek ? "seek" : "volume",clamp(self.mouse-x / self.width,0,1));
+            }
+        }
+        moved => { if self.pressed && !root.seek { Audio.command("volume",root.fraction); } }
+    }
+}
+
+export component Transport inherits Rectangle {
+    in property <bool> fullscreen;
+    property <bool> mini: Audio.compact;
+    property <bool> narrow: !mini && self.width < 780px;
+    property <length> mid: mini ? 85px : self.width / 2;
+    height: mini ? 56px : 76px;
+    Slider { x: root.mini ? 12px : 22px; width: parent.width - self.x * 2; y: 0px; seek: true; }
+    Rectangle {
+        y: root.mini ? 16px : 20px; height: root.mini ? 32px : 46px;
+        Tool { x: root.mid - (root.mini ? 50px : root.narrow ? 91px : 122px) - 16px;
+            command: "next"; value: -1; glyph: @image-url("icons/previous.svg"); label: "Previous"; quiet: !Audio.previous; }
+        if !root.mini: Tool { x: root.mid - (root.narrow ? 62px : 82px);
+            command: "skip"; value: -10; glyph: @image-url("icons/rewind.svg"); label: "Back 10 seconds"; }
+        Tool { width: root.mini ? 30px : 40px; height: self.width; x: root.mid - self.width/2;
+            command: "toggle"; glyph: Audio.playing ? @image-url("icons/audio-pause.svg") : @image-url("icons/play.svg");
+            label: Audio.playing ? "Pause" : "Play"; primary: true; border-radius: 22px; }
+        if !root.mini: Tool { x: root.mid + (root.narrow ? 30px : 50px);
+            command: "skip"; value: 10; glyph: @image-url("icons/forward-ten.svg"); label: "Forward 10 seconds"; }
+        Tool { x: root.mid + (root.mini ? 51px : root.narrow ? 91px : 122px) - 16px;
+            command: "next"; value: 1; glyph: @image-url("icons/next.svg"); label: "Next"; quiet: !Audio.next; }
+        if root.mini: Rectangle { x: 167px; width: 1px; height: 22px; background: #424b5c; }
+        Tool { x: root.mini ? 181px : 14px; command: "mute"; label: Audio.muted ? "Unmute" : "Mute";
+            glyph: Audio.muted || Audio.volume==0 ? @image-url("icons/muted.svg") : @image-url("icons/speaker.svg"); }
+        Slider { x: root.mini ? 219px : 55px; width: root.mini ? 92px : root.narrow ? 80px : 102px; }
+        if !root.mini: Text { x: root.narrow ? 22px : 175px; y: root.narrow ? 31px : 12px;
+            text: Audio.elapsed + " / " + Audio.total; font-size: root.narrow ? 11px : 14px; color: Theme.ink; }
+        if root.mini: Rectangle { x: 332px; width: 1px; height: 22px; background: #424b5c; }
+        HorizontalLayout {
+            x: parent.width - self.width - (root.mini ? 12px : 14px);
+            spacing: root.mini ? 13px : root.narrow ? 2px : 16px;
+            width: root.mini ? 122px : root.narrow ? 168px : 224px;
+            height: 32px;
+            Tool { command: "shuffle"; glyph: @image-url("icons/shuffle.svg"); label: "Shuffle"; active: Audio.shuffle; }
+            Tool { command: "repeat"; glyph: @image-url("icons/repeat.svg"); active: Audio.repeat!=0;
+                label: Audio.repeat==0 ? "Repeat off" : Audio.repeat==1 ? "Repeat all" : "Repeat one";
+                if Audio.repeat==2: Text { text: "1"; font-size: 9px; color: Theme.accent; font-weight: 700; }
+            }
+            if !root.mini: Tool { command: "files"; glyph: @image-url("icons/folder.svg"); label: "Files"; active: Audio.files; }
+            Tool { command: "queue"; glyph: @image-url("icons/queue.svg"); label: "Queue"; active: Audio.queue; }
+            if !root.mini: Tool { command: "fullscreen"; label: "Fullscreen";
+                glyph: root.fullscreen ? @image-url("icons/shrink.svg") : @image-url("icons/full.svg"); }
+        }
+    }
+}

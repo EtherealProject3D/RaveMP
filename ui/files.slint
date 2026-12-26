@@ -1,3 +1,4 @@
+import { Audio } from "audio-state.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
 import { Places } from "places.slint";
@@ -95,6 +96,14 @@ export component Files inherits Rectangle {
                 invoked => {Library.filter-files(i==0 ? 0 : 4-i);}
             }
         }
+        if Library.section==1 && Audio.loaded && Library.selected>=0 && !Library.at-pc: Action {
+            label: "+ Queue"; type-size: 13px; width: 76px; height: 29px; active: true;
+            interactive: !Library.blocked; invoked => { Audio.command("append",0); }
+        }
+        if Library.section==1 && Audio.loaded: Tool {
+            label: "Close Files"; glyph: @image-url("icons/close.svg"); glyph-size: 14px;
+            invoked => { Audio.command("files",0); }
+        }
         if Library.section == 2 && Video.loaded: Action {
             label: "Back to video"; glyph: @image-url("icons/video.svg");
             width: 139px; height: 29px; interactive: !Library.blocked;
@@ -111,7 +120,8 @@ export component Files inherits Rectangle {
             invoked => {Library.go("file",Library.selected);}
         }
         if !root.home && (Library.section!=3 || Library.selected<0 || Library.at-pc): Action { label: "Open file"; glyph: @image-url("icons/file.svg");
-            width: 112px; height: 29px; primary: true;
+            icon-only: Library.section==1 && Audio.loaded && root.width<550px;
+            width: self.icon-only ? 32px : 112px; height: 29px; primary: true;
             interactive: !Library.blocked; invoked => {Library.pick(0);} }
         Rectangle {horizontal-stretch: 1;}
         for title[i] in ["Thumbnails","List","Details"]: Tool {

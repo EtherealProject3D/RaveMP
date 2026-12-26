@@ -5,7 +5,7 @@ use slint::{
     platform::{PointerEventButton, WindowEvent},
 };
 
-pub(super) fn click(ui: &MainWindow, x: f32, y: f32) {
+pub(in crate::review) fn click(ui: &MainWindow, x: f32, y: f32) {
     let position = LogicalPosition::new(x, y);
     let button = PointerEventButton::Left;
     ui.window()

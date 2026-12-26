@@ -1,3 +1,4 @@
+mod audio;
 mod photos;
 use crate::{Library, MainWindow, Video};
 use slint::{ComponentHandle, RenderingState};
@@ -94,6 +95,12 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             lib.invoke_resize_panel(1);
         });
     }
+    if tag.starts_with("audio") {
+        audio::start(ui, tag.clone(), move |ui, delay| {
+            capture(ui, delay, dir, tag, count);
+        });
+        return Ok(());
+    }
     let delay = if tag.starts_with("photo") {
         photos::prepare(ui, &tag)
     } else if tag.starts_with("video") {
@@ -115,6 +122,17 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
     } else {
         1350
     };
+    capture(ui, delay, dir, tag, count);
+    Ok(())
+}
+
+fn capture(
+    ui: &MainWindow,
+    delay: u64,
+    dir: PathBuf,
+    tag: String,
+    count: std::rc::Rc<std::cell::Cell<i32>>,
+) {
     let weak = ui.as_weak();
     slint::Timer::single_shot(Duration::from_millis(delay), move || {
         let ui = weak.unwrap();
@@ -143,6 +161,9 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         )
         .unwrap();
         let frame = ui.window().take_snapshot().unwrap();
+        if tag.starts_with("audio") {
+            audio::report(&ui, &dir, &tag, &frame);
+        }
         image::save_buffer(
             dir.join(format!("{tag}.png")),
             frame.as_bytes(),
@@ -153,7 +174,6 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         .unwrap();
         slint::quit_event_loop().unwrap();
     });
-    Ok(())
 }
 
 fn review_video(ui: &MainWindow, case: &str) {

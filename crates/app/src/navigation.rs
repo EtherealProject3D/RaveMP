@@ -102,6 +102,12 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
                 p.set_browsing(true);
             }
         }
+        if target.section == Section::Audio
+            && target.file.is_none()
+            && ui.global::<crate::Audio>().get_loaded()
+        {
+            s.audio.panel(&ui, true, false);
+        }
         let b = &mut s.browsers[target.section as usize];
         b.request = serial;
         b.loading = false;
@@ -117,6 +123,14 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
         if let Some(file) = target.file {
             b.message = format!("{}   ·   Selected", browser::title(&file));
             b.selected = Some(file.clone());
+            if target.section == Section::Audio {
+                let session = &mut *s;
+                session.audio.open(
+                    &ui,
+                    &file,
+                    &session.browsers[Section::Audio as usize].listing.files,
+                );
+            }
             if target.section == Section::Images {
                 let session = &mut *s;
                 session

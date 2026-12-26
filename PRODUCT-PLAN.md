@@ -313,7 +313,9 @@ When a slider or menu has keyboard focus, its own controls take priority. Never 
 
 **[Milestone B](docs/Milestone-B.md)** tests GStreamer video playback, controls over video and frame stepping. The current video retains its place in memory when switching sections.
 
-**[Milestone C](docs/Milestone-C.md)** adds still-image viewing, image-only navigation, format filters, background decoding and adjacent-image prefetch. The current image, zoom, pan and temporary rotation survive section changes. **Milestone D** will test shared audio playback across the two layouts.
+**[Milestone C](docs/Milestone-C.md)** adds still-image viewing, image-only navigation, format filters, background decoding and adjacent-image prefetch. The current image, zoom, pan and temporary rotation survive section changes.
+
+**[Milestone D](docs/Milestone-D.md)** tests one GStreamer audio session across full and compact layouts, with a temporary queue, Files, a live spectrum and pause on section changes. The current trial shows one panel at a time. Saved playlists and the equalizer remain planned for both layouts.
 
 Keep Slint responsible for layout and input. Let Rust own navigation, session state and commands. Keep GStreamer playback, video presentation and background image decoding in separate modules. This lets us change how frames reach the window without rewriting the controls.
 

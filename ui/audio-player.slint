@@ -1,0 +1,88 @@
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+import { Files } from "files.slint";
+import { QueuePanel } from "audio-queue.slint";
+import { Compact } from "audio-compact.slint";
+import { Tool, Artwork, Spectrum, Transport } from "audio-controls.slint";
+
+component NowPlaying inherits Rectangle {
+    property <bool> tiny: self.width < 510px && self.height <= 353px;
+    property <bool> stack: self.width < 655px && self.height > 353px;
+    property <length> art: tiny ? 0px : stack ? min(410px,self.height - 210px,self.width * 0.74) :
+        max(0px,min(self.height * 0.74,self.width * 0.39,530px));
+    property <length> pad: (self.width - self.art - self.width * 0.45) / 3;
+    background: @radial-gradient(circle,#172951,#0b1428 65%,#080d16);
+    if !root.tiny: Artwork { width: root.art; height: self.width;
+        x: root.stack ? (root.width - self.width)/2 : root.pad;
+        y: root.stack ? 21px : (root.height - self.height)/2; border-radius: 10px; }
+    Rectangle {
+        x: root.tiny ? 20px : root.stack ? 10px : 2 * root.pad + root.art;
+        width: root.tiny ? root.width - 40px : root.stack ? root.width - 20px : root.width - self.x - root.pad;
+        y: root.stack ? root.art + 28px : (root.height - self.height)/2 + 14px;
+        height: root.stack ? 154px : min(245px,root.height - 64px);
+        VerticalLayout {
+            spacing: root.stack || root.height < 290px ? 2px : 6px;
+            Text { text: Audio.title; font-size: root.stack ? 28px : clamp(root.width/25,20px,48px);
+                font-weight: 700; color: Theme.ink; overflow: elide;
+                horizontal-alignment: root.stack ? center : left; }
+            Text { text: Audio.artist; font-size: root.stack || root.height < 290px ? 18px : 22px;
+                color: #f3f6ff; overflow: elide; horizontal-alignment: root.stack ? center : left; }
+            if Audio.album!="": Text { text: Audio.album; color: #bdc4d3; font-size: root.stack ? 15px : 17px;
+                overflow: elide; horizontal-alignment: root.stack ? center : left; }
+            HorizontalLayout {
+                alignment: root.stack ? center : start; spacing: 10px; height: 24px;
+                Rectangle { width: 54px; height: 21px; border-radius: 4px; border-color: #9aa6be; border-width: 1px;
+                    Text { text: Audio.codec; color: #d6deed; font-size: 12px; } }
+                Text { text: Audio.status!="" ? Audio.status : Audio.details; font-size: 14px; overflow: elide; color: #c0cadd; }
+            }
+            if Audio.spectrum: Rectangle {
+                height: root.stack ? 46px : min(75px,root.height*0.15);
+                Spectrum { x: root.stack ? (parent.width - self.width)/2 : 0px;
+                    width: min(parent.width,root.stack ? 314px : 480px); }
+            }
+        }
+    }
+}
+
+export component AudioPlayer inherits Rectangle {
+    in-out property <bool> pinned;
+    in property <bool> fullscreen;
+    callback minimize();
+    callback quit();
+    callback navigate(int);
+    property <length> side: Audio.compact ? self.width : Audio.files ?
+        (self.width < 845px ? self.width : max(480px,self.width*0.48)) :
+        Audio.queue ? clamp(self.width * 0.37,305px,520px) : 0px;
+    property <length> stage: self.width - self.side;
+    background: #080d16;
+    if Audio.compact: Compact {
+        y: 0px; width: parent.width; pinned <=> root.pinned;
+        minimize => { root.minimize(); }
+        quit => { root.quit(); }
+        navigate(i) => { root.navigate(i); }
+    }
+    if !Audio.compact && root.stage>0px: NowPlaying {
+        x: Audio.left || Audio.files ? root.side : 0px;
+        y: 0px; width: root.stage; height: root.height - 68px;
+    }
+    if Audio.files || Audio.queue: Rectangle {
+        x: Audio.compact || Audio.left || Audio.files ? 0px : root.width - self.width;
+        y: Audio.compact ? 150px : 0px;
+        width: root.side; height: root.height - (Audio.compact ? 150px : 68px);
+        if Audio.queue: QueuePanel {}
+        if Audio.files: Files {}
+    }
+    if !Audio.compact: Transport { y: parent.height - self.height; fullscreen: root.fullscreen; }
+    if !Audio.compact && root.stage>0px: HorizontalLayout {
+        x: (Audio.left || Audio.files ? root.side : 0px) + root.stage - 116px;
+        y: 6px;
+        width: 108px; height: 32px; spacing: 4px;
+
+        Tool { label: "Spectrum"; command: "spectrum"; glyph: @image-url("icons/spectrum.svg");
+            glyph-size: 17px; active: Audio.spectrum; }
+        Tool { label: "Always on top"; glyph: @image-url("icons/pin.svg"); glyph-size: 17px;
+            active: root.pinned; invoked => { root.pinned = !root.pinned; } }
+        Tool { label: "Compact player"; glyph: @image-url("icons/shrink.svg"); glyph-size: 17px; command: "compact"; }
+    }
+    if Audio.compact: Rectangle { border-width: 1px; border-color: #505d72; border-radius: 7px; }
+}
