@@ -18,3 +18,8 @@ Use copies of representative media. Record the build, monitor scale, device, res
 ## I · Video tracks and image formats
 
 - [ ] **P1 · Real media.** Use a multilingual video with dialogue and embedded or sidecar subtitles. Switch language, disable and re-enable subtitles, seek, step backward and change speed. Verify speech, lip sync and subtitle timing, including non-Latin text. Repeat with software decoding on a second GPU. The local test uses silent audio tracks and generated captions.
+
+## J · Window and display
+
+- [ ] **P1 · Windows scaling and input.** Move the window between physical displays at 100%, 125%, 150% and 200%. Try snapping, maximizing, fullscreen, compact mode, then disconnect one display and relaunch. Expect sharp labels, reachable controls and a visible window. Slint scale overrides do not simulate Windows monitor changes, Snap Layouts or HDR.
+- [ ] **P1 · Long session.** Play a feature-length 4K file on the target GPU, sleep and wake the PC, then switch audio outputs. Check sync, memory growth and recovery. The short local fixtures cannot verify a full film or device changes.

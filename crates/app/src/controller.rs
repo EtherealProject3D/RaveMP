@@ -66,7 +66,7 @@ fn pick(ui: &MainWindow, state: State, mode: i32) {
     });
 }
 
-pub fn bind(ui: &MainWindow) {
+pub fn bind(ui: &MainWindow) -> State {
     let mut session = Session::new(ui);
     session.show(ui);
     session.dashboard(ui);
@@ -231,7 +231,8 @@ pub fn bind(ui: &MainWindow) {
     if let Some(path) = std::env::args_os().nth(1) {
         open(ui, state.clone(), path.into(), Move::Visit);
     }
-    inputs(ui, state);
+    inputs(ui, state.clone());
+    state
 }
 
 fn inputs(ui: &MainWindow, state: State) {
@@ -242,6 +243,9 @@ fn inputs(ui: &MainWindow, state: State) {
         let Some(ui) = weak.upgrade() else {
             return EventResult::Propagate;
         };
+        if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
+            crate::geometry::remember(&ui, &state);
+        }
         if crate::bindings::handle(&ui, &state, event, modifiers)
             || crate::audio::handle(&ui, event, modifiers)
             || crate::video_input::handle(&ui, event, modifiers)

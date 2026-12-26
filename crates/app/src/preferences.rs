@@ -12,6 +12,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 pub struct Preferences {
     pub bindings: crate::bindings::Map,
     pub behavior: crate::options::Behavior,
+    pub bounds: Option<crate::geometry::Bounds>,
     pub tone: crate::audio::tone::Tone,
     pub audio_left: bool,
     pub panel: i32,
@@ -49,6 +50,7 @@ impl Default for Preferences {
         Self {
             bindings: Default::default(),
             behavior: Default::default(),
+            bounds: None,
             tone: Default::default(),
             audio_left: false,
             panel: 1,
@@ -97,6 +99,9 @@ impl Preferences {
 pub fn location() -> PathBuf {
     #[cfg(feature = "review")]
     if let Some(tag) = std::env::var_os("RAVE_REVIEW") {
+        if tag.to_string_lossy().starts_with("geometry") {
+            return PathBuf::from("target/review/window.json");
+        }
         if tag.to_string_lossy().starts_with("settings") {
             return PathBuf::from("target/review/options-test.json");
         }

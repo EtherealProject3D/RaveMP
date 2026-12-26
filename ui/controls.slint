@@ -8,6 +8,11 @@ export global Theme {
     out property <length> caption-width: 39px;
 }
 
+export global Hint {
+    in-out property <string> text;
+    in-out property <length> left;
+    in-out property <length> top;
+}
 export component Action inherits Rectangle {
     in property <string> label;
     in property <image> glyph;
@@ -70,9 +75,23 @@ export component Action inherits Rectangle {
             accessible-role: none;
         }
     }
+    changed hot => {
+        if !self.hot && Hint.text==self.label {Hint.text="";}
+    }
+    Timer {
+        interval: 570ms;
+        running: root.hot && root.icon-only && !pointer.pressed;
+        triggered => {
+            if root.hot && Hint.text!=root.label {
+                Hint.left=root.absolute-position.x+root.width/2;
+                Hint.top=root.absolute-position.y;
+                Hint.text=root.label;
+            }
+        }
+    }
     pointer := TouchArea {
         enabled: root.interactive;
         mouse-cursor: MouseCursor.pointer;
-        clicked => { root.invoked(); }
+        clicked => { Hint.text="";root.invoked(); }
     }
 }

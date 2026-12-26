@@ -38,6 +38,10 @@ Open the queue and select EQ or Equalizer in either layout. Drag a slider or use
 
 Press I in Video to choose available audio or subtitle tracks. A matching UTF-8 .srt beside the video is picked up at open. For driver issues, enable software decoding in General and reopen the file. Video normally tries the system-ranked decoder, then retries software on startup failure. GIFs loop while visible. To bound memory, animations over 500 frames or 96 MiB of decoded frames stay on frame one. The image filter groups PBM, PGM, PPM and PNM as PNM.
 
+### J · Window and display
+
+Hover an icon for its label. RAVE MP saves normal window size and position independently of compact audio and fullscreen. Reopening after a monitor is disconnected brings the viewer back to an available display.
+
 ### Playing audio
 
 Open a local MP3, FLAC, WAV, Ogg, M4A, AAC or Opus file. Playback starts with the audio files in that folder in natural order. Click the inward arrows above the album artwork area or press **Ctrl+M** for the compact player. Use the outward arrows to return. The pin keeps the window on top. In compact mode, click the RAVE MP logo to reach Files, the spectrum switch and other sections. Leaving Audio pauses playback.

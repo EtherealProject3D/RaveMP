@@ -2,7 +2,7 @@ import { Equalizer } from "equalizer.slint";
 export { Equalizer }
 import { Keys, Binding } from "bindings.slint";
 export { Keys, Binding }
-import { Theme, Action } from "controls.slint";
+import { Theme, Action, Hint } from "controls.slint";
 import { Header } from "header.slint";
 
 import { Library, Tile } from "library.slint";
@@ -125,4 +125,13 @@ export component MainWindow inherits Window {
         }
     }
     if root.show-options: Options {}
+    changed current => {Hint.text="";}
+    changed show-options => {Hint.text="";}
+    if Hint.text!="": Rectangle {
+        width: min(root.width - 8px,caption.preferred-width+20px); height: 26px;
+        x: clamp(Hint.left - self.width/2,4px,root.width - self.width - 4px);
+        y: Hint.top>36px ? Hint.top - 31px : Hint.top + 40px;
+        background: #142238; border-color: #516581; border-width: 1px; border-radius: 5px;
+        caption := Text {text: Hint.text;font-size: 12px; color: Theme.ink; horizontal-alignment:center;overflow: elide;}
+    }
 }

@@ -54,6 +54,23 @@ fn wait_for_track(
 }
 
 fn prepare(ui: &MainWindow, case: &str) -> u64 {
+    if case == "audioSoak" {
+        let generation = ui.global::<Audio>().get_generation();
+        for n in 1..=18 {
+            after(ui, n * 10000, move |ui| {
+                let a = ui.global::<Audio>();
+                assert!(a.get_playing() && !a.get_failed());
+                assert_eq!(a.get_generation(), generation);
+                let drift = (a.get_position() - (n * 10000) as f32).abs();
+                eprintln!("sample {n} clock {} drift {drift}", a.get_elapsed());
+                assert!(drift < 2000.);
+                if n % 3 == 0 {
+                    a.invoke_command("compact".into(), 0.);
+                }
+            });
+        }
+        return 181000;
+    }
     if case == "audioMixed" {
         mixed(ui);
         return 6400;

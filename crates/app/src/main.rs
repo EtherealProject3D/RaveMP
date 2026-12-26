@@ -5,6 +5,7 @@ mod bindings;
 mod browser;
 mod chrome;
 mod controller;
+mod geometry;
 mod navigation;
 mod options;
 mod photos;
@@ -44,7 +45,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .renderer_name("skia".into())
         .select()?;
     let ui = MainWindow::new()?;
-    controller::bind(&ui);
+    let state = controller::bind(&ui);
+    let bounds = state.borrow().prefs.bounds;
     #[cfg(feature = "review")]
     review::prepare(&ui, start)?;
     let weak = ui.as_weak();
@@ -55,7 +57,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             ui.global::<Library>()
                 .set_warning(format!("Window controls unavailable · {error}").into());
         }
+        if let Some(ui) = weak.upgrade()
+            && (!cfg!(feature = "review")
+                || std::env::var("RAVE_REVIEW").is_ok_and(|v| v.starts_with("geometry")))
+        {
+            geometry::restore(&ui, bounds);
+        }
     })?;
     ui.run()?;
+    state.borrow().save();
     Ok(())
 }

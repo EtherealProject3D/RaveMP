@@ -56,6 +56,23 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         options::run(ui, &tag);
     }
     match tag.as_str() {
+        "geometrySave" => {
+            let w = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(510), move || {
+                let ui = w.unwrap();
+                ui.window().set_size(slint::LogicalSize::new(853., 512.));
+                ui.window()
+                    .set_position(slint::PhysicalPosition::new(65, 76));
+            });
+        }
+        "geometryLoad" => {
+            let w = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(650), move || {
+                let ui = w.unwrap();
+                assert_eq!(ui.window().size().width, 853);
+                assert_eq!(ui.window().position().x, 65);
+            });
+        }
         "options" => ui
             .global::<crate::Settings>()
             .invoke_command("open".into(), 0),

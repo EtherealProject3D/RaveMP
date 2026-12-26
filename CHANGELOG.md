@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 · J · Window and display
+
+Added delayed icon labels and persisted normal window geometry, with a fallback for disconnected monitors. Added a sustained playback check.
+
 ## 0.9.0 · I · Video tracks and image formats
 
 Added track selection, local SRT detection, a software decoder fallback, animated GIFs and support for ICO, TGA and Netpbm files.
