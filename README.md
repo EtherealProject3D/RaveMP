@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone D · Audio playback.** Open music, photos and videos in one window. Switch between full and compact Audio with one shared queue. The images below are design references.
+**Milestone E · Saved playlists.** Create playlists across folders, switch between full and compact Audio, and play or edit a copy of a saved list in the queue. The images below are design references.
 
 ## Try the prototype
 
@@ -40,6 +40,19 @@ Open **Queue** to play a row, reorder tracks, remove other entries or dock the f
 | Close playback and clear the queue | Ctrl+W |
 
 While Files is open, use its search and selection keys or the player buttons. **Ctrl+M** still switches layouts. Click the spectrum to hide it for more title space in compact mode. Restore it from the logo menu or the full player’s spectrum button. See the [Milestone D review](docs/Milestone-D.md) for playback checks and limitations.
+
+### Saved playlists
+
+Open **Audio → Playlists** before choosing a track, or use **Ctrl+P** in Audio. During playback, the list button opens the shared **Queue** and **Playlists** panel. On the compact player it opens below the controls.
+
+1. Choose **New playlist**, name it and decide whether to include the current queue. **Save as playlist** in Queue uses the displayed playback order. You can start naming a list and switch layouts before saving.
+2. Use **Add files** to pick tracks, or select tracks in Files and click **+ Playlist**. Ctrl-click selects individual files. Shift-click and Shift+Arrow extend a range. The plus on a queue row adds that entry to a playlist.
+3. Use the grip on a playlist row to drag it up or down. The × removes just that entry. Use **•••** to rename or delete the list. Deletion asks for confirmation. RAVE MP leaves the media files intact.
+4. Choose **All playlists** to browse saved lists. **Play** replaces the queue with a copy. **Add to queue** appends without interrupting the current track. With no track loaded, it prepares a paused queue. Missing files stay visible in the playlist and are skipped when loading it.
+
+With at least 1,140 logical pixels of width during playback, open Files and the list panel together to drag selections across. **Dock left** or **Dock right** moves the list and puts Files opposite. In compact mode or narrower windows use the add buttons.
+
+Lists are stored on this PC in `%LOCALAPPDATA%\RAVE MP\playlists.json`. This includes file paths even with recent history disabled. See the [Milestone E notes](docs/Milestone-E.md) for persistence, Windows integration and verification.
 
 ### Viewing images
 
@@ -105,11 +118,11 @@ Each viewer will have a [Files panel](Branding/Interface-Mockups/Screens/B-Motio
 
 ## Audio design references
 
-The current build has a temporary queue and Files. The planned playlist editor will support saved playlists and side-by-side browsing.
+The player supports a temporary queue, saved playlists and side-by-side browsing. The equalizer remains planned.
 
 ![Full audio layout with the Night Drive playlist on the left and Files on the right](Branding/Interface-Mockups/Screens/B-Motion-Audio-Files-Left-Playlist.png)
 
-The planned compact layout includes the [queue](Branding/Interface-Mockups/Screens/B-Motion-Audio-Queue.png), [playlists](Branding/Interface-Mockups/Screens/B-Motion-Audio-Playlists.png) or [equalizer](Branding/Interface-Mockups/Screens/B-Motion-Audio-Equalizer.png) when you need them.
+The compact design references show the [queue](Branding/Interface-Mockups/Screens/B-Motion-Audio-Queue.png), [playlists](Branding/Interface-Mockups/Screens/B-Motion-Audio-Playlists.png) or [equalizer](Branding/Interface-Mockups/Screens/B-Motion-Audio-Equalizer.png) when you need them.
 
 <p align="center">
   <img src="Branding/Interface-Mockups/Screens/B-Motion-Compact-Audio.png" width="640" alt="Compact RAVE MP audio player with artwork, spectrum and playback controls">

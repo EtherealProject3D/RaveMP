@@ -2,6 +2,7 @@ mod engine;
 mod input;
 mod layout;
 mod metadata;
+mod playlists;
 mod queue;
 #[cfg(test)]
 mod tests;
@@ -17,6 +18,7 @@ use std::{path::Path, rc::Rc};
 use worker::{Command, Worker};
 
 pub struct Player {
+    pub(crate) lists: playlists::Collection,
     queue: Queue,
     worker: Worker,
     layout: layout::Layout,
@@ -25,6 +27,7 @@ pub struct Player {
 impl Player {
     pub fn new(ui: &MainWindow) -> Self {
         Self {
+            lists: Default::default(),
             queue: Queue::default(),
             worker: Worker::new(ui),
             layout: layout::Layout::default(),
@@ -39,7 +42,7 @@ impl Player {
         let a = ui.global::<Audio>();
         self.queue = Queue::folder(path, files, a.get_shuffle());
         if a.get_files() {
-            self.panel(ui, false, false);
+            self.panel(ui, false, a.get_queue());
         }
         self.refresh(ui);
         self.load(ui, true);
@@ -71,6 +74,8 @@ impl Player {
         let id = a.get_generation().wrapping_add(1);
         a.set_generation(id);
         a.set_loaded(true);
+        ui.global::<crate::Lists>()
+            .set_current_path(path.to_string_lossy().as_ref().into());
         a.set_failed(false);
         a.set_ended(false);
         a.set_playing(autoplay);

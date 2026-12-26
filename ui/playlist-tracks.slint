@@ -1,0 +1,48 @@
+import { ScrollView } from "std-widgets.slint";
+import { Lists } from "playlists-state.slint";
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+
+export component PlaylistTracks inherits Rectangle {
+    property <length> step: self.height < 160px ? 34px : 45px;
+    property <int> first: max(0,floor(-list.content-y/step));
+    property <int> target: -1;
+    list := ScrollView {
+        x: 9px; width: root.width - 18px; height: root.height;
+        content-width: self.width; content-height: max(self.height,Lists.songs.length*root.step);
+        content-y <=> Lists.scroll;
+        for offset in min(max(0,Lists.songs.length - root.first),ceil(self.height/root.step)+1): Rectangle {
+            property <int> i: root.first + offset;
+            property <bool> missing: i<Lists.missing.length && Lists.missing[i];
+            property <bool> current: !self.missing && Lists.current-path==Lists.songs[i].path;
+            x: 0px; y: i*root.step; width: list.width - 10px; height: root.step - 1px;
+            border-radius: 6px; background: self.current ? #102947 : pick.has-hover ? #142136 : transparent;
+            Rectangle { x: 8px; width: parent.width - 16px; height: 1px; y: parent.height; background: #2c374a; }
+            if root.target==i: Rectangle { y: 0px; height: 2px; background: Theme.accent; }
+            for dot in 6: Rectangle { width: 3px; height: 3px; border-radius: 2px; background: #8d99af;
+                x: 9px + mod(dot,2)*6px; y: parent.height/2 - 7px + floor(dot/2)*6px; }
+            drag := TouchArea { x: 0px; width: 29px; mouse-cursor: move;
+                moved => { if self.pressed { root.target=clamp(i+floor(self.mouse-y/root.step),0,Lists.songs.length - 1); } }
+                pointer-event(e) => {
+                    if e.kind==PointerEventKind.up && root.target>=0 { Lists.reorder(i,root.target); }
+                    if e.kind==PointerEventKind.up || e.kind==PointerEventKind.cancel {root.target=-1;}
+                }
+            }
+            Text { x: 32px; width: parent.width - 106px; y: (parent.height - 34px)/2;
+                height: 18px; text: parent.current ? Audio.title : Lists.songs[i].title;
+                font-weight: 600; font-size: 14px; color: parent.current ? Theme.accent : Theme.ink; overflow: elide; }
+            Text { x: 32px; width: parent.width - 106px; y: parent.height/2 + 1px;
+                height: 16px; text: parent.missing ? "Unavailable" : parent.current ? Audio.artist : Lists.songs[i].folder;
+                color: parent.missing ? #ff9eaa : #b6c0d1; font-size: 12px; overflow: elide; }
+            if self.current: Text { x: parent.width - 76px; width: 50px; text: Audio.total; font-size: 12px; color: #c4d2e5; }
+            pick := TouchArea { x: 29px; width: parent.width - 59px; mouse-cursor: pointer;
+                accessible-role: button; accessible-label: Lists.songs[i].title;
+                accessible-action-default => { Lists.command("track",i); }
+                clicked => { Lists.command("track",i); } }
+            Action { x: parent.width - 28px; width: 28px; height: 28px; icon-only: true;
+                glyph: @image-url("icons/close.svg"); glyph-size: 12px; label: "Remove from playlist";
+                invoked => { Lists.command("remove",i); } }
+        }
+    }
+    if Lists.songs.length==0: Text { text: "No tracks yet"; color: #aebed7; font-size: 14px; }
+}

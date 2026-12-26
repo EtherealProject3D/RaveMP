@@ -25,3 +25,6 @@ if ((Test-Path 'target\video-check\1080p.mp4') -and (Test-Path 'target\image-che
     Copy-Item -LiteralPath "$dir\01.flac",'target\image-check\03.png',"$dir\05.wav" -Destination $mixed
     Copy-Item -LiteralPath 'target\video-check\1080p.mp4' -Destination "$mixed\02.mp4"
 }
+$review = New-Item -ItemType Directory -Path 'target\review' -Force
+$testList = @{ name = 'Unavailable test'; paths = @("$dir\missing-file.flac", "$dir\03.mp3") }
+ConvertTo-Json -InputObject @($testList) -Depth 4 | Set-Content -LiteralPath "$review\playlists-audioMissing.json" -Encoding utf8NoBOM

@@ -1,0 +1,78 @@
+import { ScrollView } from "std-widgets.slint";
+import { Lists, Sheet } from "playlists-state.slint";
+import { Theme, Action } from "controls.slint";
+import { PlaylistTracks } from "playlist-tracks.slint";
+
+export component Playlists inherits Rectangle {
+    property <bool> picker: Lists.page==Sheet.picker;
+    property <bool> detail: Lists.page==Sheet.tracks && Lists.selected>=0;
+    property <bool> small: self.height < 300px;
+    property <length> top: small ? 32px : 40px;
+    Action { x: 8px; width: 126px; height: root.top; y: 0px; label: "New playlist"; type-size: 14px;
+        active: true; glyph: @image-url("icons/plus.svg"); glyph-size: 16px;
+        invoked => { Lists.command("new",0); } }
+    if root.detail || root.picker || Lists.selected>=0: Action {
+        x: parent.width - 117px; y: 0px; width: 108px; height: root.top; type-size: 13px;
+        label: root.detail ? "All playlists" : root.picker ? "Cancel" : "Back";
+        glyph: @image-url("icons/list.svg"); glyph-size: 15px;
+        invoked => { Lists.command(root.detail ? "library" : "cancel",0); }
+    }
+    if !detail: Rectangle {
+        y: root.top; height: parent.height - self.y;
+        Text { x: 16px; width: parent.width - 32px; y: 2px; height: 28px;
+            text: root.picker ? "Add "+Lists.pending+(Lists.pending==1 ? " track" : " tracks")+" to…" : "Saved playlists";
+            font-size: 19px; font-weight: 700; color: Theme.ink; }
+        if Lists.names.length==0: Text {
+            x: 16px; y: 42px; width: parent.width - 32px; wrap: word-wrap; font-size: 14px; color: #acbbd4;
+            text: root.picker ? "Choose New playlist to save your selection." : "Create a playlist to keep tracks from different folders together.";
+        }
+        ScrollView {
+            x: 9px; y: 36px; width: parent.width - 18px; height: parent.height - self.y - 8px;
+            content-width: self.width; content-height: max(self.height,Lists.names.length*44px);
+            for name[i] in Lists.names: Rectangle {
+                x: 0px; width: parent.width - 12px; y: i*44px; height: 43px;
+                background: pick.has-hover ? #1a2943 : Lists.selected==i ? #102542 : transparent;
+                border-radius: 6px;
+                Text { x: 10px; width: parent.width - 104px; text: name; font-size: 15px;
+                    color: Theme.ink; font-weight: 600; overflow: elide; }
+                Text { x: parent.width - 91px; width: 78px; horizontal-alignment: right;
+                    text: Lists.counts[i]+(Lists.counts[i]==1 ? " track" : " tracks"); font-size: 12px; color: #afc0d9; }
+                pick := TouchArea { mouse-cursor: pointer; accessible-role: button; accessible-label: name;
+                    accessible-action-default => { Lists.command("select",i); }
+                    clicked => { Lists.command("select",i); } }
+            }
+        }
+    }
+    if detail: Rectangle {
+        y: root.top; height: parent.height - self.y;
+        Text { x: 16px; width: parent.width - 66px; y: 0px; height: 29px; color: Theme.ink;
+            text: Lists.names[Lists.selected]; font-size: root.small ? 19px : 22px; font-weight: 700; overflow: elide; }
+        Action { x: parent.width - 46px; width: 36px; height: 30px; y: 0px; label: "•••"; type-size: 13px;
+            accessible-label: "Playlist actions"; invoked => { Lists.menu=!Lists.menu; } }
+        Text { x: 16px; y: 29px; height: 17px; font-size: 13px; color: #c7cfdf;
+            text: Lists.songs.length+(Lists.songs.length==1 ? " track" : " tracks"); }
+        HorizontalLayout {
+            x: 16px; width: 234px; y: root.small ? 48px : 56px; height: 29px; spacing: 12px;
+            Action { width: 86px; label: "Play"; glyph: @image-url("icons/play.svg"); glyph-size: 15px;
+                primary: true; interactive: Lists.songs.length>0; quiet: !self.interactive;
+                invoked => { Lists.command("play",0); } }
+            Action { width: 136px; label: "Add to queue"; type-size: 13px; glyph: @image-url("icons/queue.svg"); glyph-size: 16px;
+                outlined: true; interactive: Lists.songs.length>0; quiet: !self.interactive;
+                invoked => { Lists.command("append",0); } }
+        }
+        PlaylistTracks { y: root.small ? 80px : 97px; height: parent.height - self.y - (root.small ? 35px : 43px); }
+        Action { x: 10px; y: parent.height - self.height; width: 108px; height: root.small ? 34px : 41px;
+            label: "Add files"; active: true; glyph: @image-url("icons/plus.svg"); glyph-size: 16px;
+            invoked => { Lists.command("add",0); } }
+        if Lists.menu: Rectangle {
+            TouchArea { clicked => { Lists.menu=false; } }
+            Rectangle { x: parent.width - 156px; width: 144px; y: 30px; height: 82px; background: #121f33;
+                border-width: 1px; border-color: #445979; border-radius: 7px;
+                VerticalLayout { padding: 5px;
+                    Action { label: "Rename"; invoked => { Lists.command("rename",0); } }
+                    Action { label: "Delete playlist"; danger: true; invoked => { Lists.command("delete",0); } }
+                }
+            }
+        }
+    }
+}

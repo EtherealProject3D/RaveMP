@@ -1,3 +1,4 @@
+import { Lists } from "playlists-state.slint";
 import { Audio } from "audio-state.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
@@ -87,7 +88,7 @@ export component Files inherits Rectangle {
     }
     Rectangle { y: 43px; x: 16px; width: parent.width - 32px; height: 1px; background: Theme.rule; }
     if full: HorizontalLayout {
-        x: root.sidebar + 14px; width: parent.width - self.x - 15px;
+        x: root.sidebar + (Library.section==1 && root.width<520px ? 4px : 14px); width: parent.width - self.x - 15px;
         y: 50px; height: 29px; spacing: 2px;
         if root.home: HorizontalLayout {
             for kind[i] in ["All","Images","Video","Audio"]: Action {
@@ -96,9 +97,17 @@ export component Files inherits Rectangle {
                 invoked => {Library.filter-files(i==0 ? 0 : 4-i);}
             }
         }
-        if Library.section==1 && Audio.loaded && Library.selected>=0 && !Library.at-pc: Action {
+        if Library.section==1 && Audio.loaded && Lists.selection-count>0 && !Library.at-pc: Action {
             label: "+ Queue"; type-size: 13px; width: 76px; height: 29px; active: true;
             interactive: !Library.blocked; invoked => { Audio.command("append",0); }
+        }
+        if Library.section==1 && Lists.selection-count>0 && !Library.at-pc: Action {
+            label: "+ Playlist"; width: 76px; height: 29px; type-size: 13px; active: true;
+            interactive: !Library.blocked; invoked => { Lists.command("from-files",0); }
+        }
+        if Library.section==1 && !Audio.loaded && !Audio.queue: Action {
+            label: "Playlists"; width: 78px; height: 29px; type-size: 13px; active: true;
+            interactive: !Library.blocked; invoked => { Lists.command("show",0); }
         }
         if Library.section==1 && Audio.loaded: Tool {
             label: "Close Files"; glyph: @image-url("icons/close.svg"); glyph-size: 14px;
@@ -120,7 +129,7 @@ export component Files inherits Rectangle {
             invoked => {Library.go("file",Library.selected);}
         }
         if !root.home && (Library.section!=3 || Library.selected<0 || Library.at-pc): Action { label: "Open file"; glyph: @image-url("icons/file.svg");
-            icon-only: Library.section==1 && Audio.loaded && root.width<550px;
+            icon-only: Library.section==1 && root.width<620px;
             width: self.icon-only ? 32px : 112px; height: 29px; primary: true;
             interactive: !Library.blocked; invoked => {Library.pick(0);} }
         Rectangle {horizontal-stretch: 1;}
@@ -140,7 +149,7 @@ export component Files inherits Rectangle {
     Rectangle { y: parent.height - 30px; height: 1px; background: Theme.rule; }
     Text {
         x: 18px; y: parent.height - 29px; height: 28px; width: parent.width - 162px;
-        text: Library.busy ? "Reading folder…" : Library.message != "" ? Library.message :
+        text: Library.section==1 && Lists.selection-count>1 ? Lists.selection-count + " selected" : Library.busy ? "Reading folder…" : Library.message != "" ? Library.message :
             Library.files.length + (Library.files.length == 1 ? " item" : " items") +
             (Library.selected >= 0 ? "    ·    " + Library.files[Library.selected].label : "");
         font-size: 12px; color: #b6c7df; vertical-alignment: center; overflow: elide;

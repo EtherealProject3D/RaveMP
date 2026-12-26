@@ -1,3 +1,4 @@
+import { Lists } from "playlists-state.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Library } from "library.slint";
 import { Photo } from "photo-state.slint";
@@ -12,9 +13,10 @@ export component FileGrid inherits Rectangle {
     changed reveal-request => { root.reveal(); }
     property <int> first: max(0,floor(-scroll.content-y / row-height)) * columns;
     property <int> count: min(max(0,Library.files.length - first), (ceil(self.height/row-height)+1)*columns);
-    function move(delta:int) {
+    function move(delta:int,shift:bool) {
         if Library.files.length == 0 {return;}
-        Library.choose(max(0,min(Library.files.length - 1,Library.selected < 0 ? 0 : Library.selected + delta)));
+        let at=max(0,min(Library.files.length - 1,Library.selected < 0 ? 0 : Library.selected + delta));
+        if Library.section==1 && !Library.at-pc { Lists.mark(at,false,shift); } else { Library.choose(at); }
         root.reveal();
     }
     public function reveal() {
@@ -27,10 +29,10 @@ export component FileGrid inherits Rectangle {
     focus := FocusScope {
         enabled: !Library.blocked;
         key-pressed(event) => {
-            if event.text == Key.RightArrow {root.move(1); return accept;}
-            if event.text == Key.LeftArrow {root.move(-1); return accept;}
-            if event.text == Key.DownArrow {root.move(root.columns); return accept;}
-            if event.text == Key.UpArrow {root.move(-root.columns); return accept;}
+            if event.text == Key.RightArrow {root.move(1,event.modifiers.shift); return accept;}
+            if event.text == Key.LeftArrow {root.move(-1,event.modifiers.shift); return accept;}
+            if event.text == Key.DownArrow {root.move(root.columns,event.modifiers.shift); return accept;}
+            if event.text == Key.UpArrow {root.move(-root.columns,event.modifiers.shift); return accept;}
             if event.text == Key.Return && Library.selected >= 0 {
                 Library.go("file",Library.selected); return accept;
             }
@@ -49,8 +51,12 @@ export component FileGrid inherits Rectangle {
             y: floor(pos/root.columns)*root.row-height;
             width: root.step - 11px; height: root.row-height;
             grid: root.thumbnails; details: Library.view == 2;
-            selected: pos == Library.selected;
-            choose => { focus.focus(); Library.choose(self.pos); }
+            selected: Library.section==1 && !Library.at-pc ? pos<Lists.marked.length && Lists.marked[pos] : pos==Library.selected;
+            choose(ctrl,shift) => {
+                focus.focus();
+                if Library.section==1 && !Library.at-pc { Lists.mark(self.pos,ctrl,shift); }
+                else {Library.choose(self.pos);}
+            }
             open => {Library.go("file",self.pos);}
         }
     }

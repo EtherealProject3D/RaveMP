@@ -1,3 +1,5 @@
+import { Lists } from "playlists-state.slint";
+import { Audio } from "audio-state.slint";
 import { Theme } from "controls.slint";
 import { Library, Tile } from "library.slint";
 
@@ -42,7 +44,7 @@ export component TileView inherits Rectangle {
     in property <bool> selected;
     in property <bool> grid;
     in property <bool> details;
-    callback choose();
+    callback choose(bool,bool);
     callback open();
     accessible-role: button;
     accessible-label: item.label;
@@ -78,7 +80,32 @@ export component TileView inherits Rectangle {
     }
     touch := TouchArea {
         enabled: !Library.blocked;
-        clicked => { root.choose(); }
+        property <bool> ctrl;
+        property <bool> shift;
+        property <bool> dragged;
+        pointer-event(e) => {
+            if e.kind==PointerEventKind.down {
+                self.ctrl=e.modifiers.control; self.shift=e.modifiers.shift; self.dragged=false;
+            }
+            if e.kind==PointerEventKind.up {
+                if Lists.dragging && self.mouse-x + self.absolute-position.x >= Lists.panel-start &&
+                    self.mouse-x + self.absolute-position.x <= Lists.panel-end &&
+                    self.mouse-y + self.absolute-position.y >= Lists.panel-y &&
+                    self.mouse-y + self.absolute-position.y <= Lists.panel-bottom + Lists.panel-y {
+                    Lists.command("drop",0);
+                }
+                Lists.dragging=false;
+            }
+            if e.kind==PointerEventKind.cancel { Lists.dragging=false; }
+        }
+        moved => {
+            if self.pressed && !self.dragged && Lists.dual && Audio.queue && Library.section==1 &&
+                root.item.kind==1 && abs(self.mouse-x - self.pressed-x)>6px {
+                if !root.selected { root.choose(false,false); }
+                self.dragged=true; Lists.dragging=true;
+            }
+        }
+        clicked => { if !self.dragged { root.choose(self.ctrl,self.shift); } }
         double-clicked => { root.open(); }
     }
 }

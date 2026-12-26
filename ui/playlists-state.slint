@@ -1,0 +1,33 @@
+export enum Sheet { tracks, library, create, rename, delete, picker }
+export struct Song { title: string, folder: string, path: string }
+export global Lists {
+    in property <int> revision;
+    in property <bool> ready;
+    in property <bool> unreadable;
+    in property <bool> unsaved;
+    in-out property <bool> playlists;
+    in-out property <Sheet> page;
+    in-out property <string> draft;
+    in-out property <bool> include;
+    in-out property <string> error;
+    in property <int> pending;
+    in property <[string]> names;
+    in property <[int]> counts;
+    in property <int> selected: -1;
+    in property <[Song]> songs;
+    in property <[bool]> missing;
+    in property <string> current-path;
+    in-out property <length> scroll;
+    in-out property <bool> menu;
+    in property <[bool]> marked;
+    in property <int> selection-count;
+    in-out property <bool> dual;
+    in-out property <bool> dragging;
+    in-out property <length> panel-y;
+    in-out property <length> panel-start;
+    in-out property <length> panel-end;
+    in-out property <length> panel-bottom;
+    callback command(string,int);
+    callback mark(int,bool,bool);
+    callback reorder(int,int);
+}

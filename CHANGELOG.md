@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 · Milestone E · Local prototype
+
+- Added saved playlists in both audio layouts. Create an empty list or copy the queue, add tracks, drag to reorder, rename and confirm deletion. Playback and saved order stay independent.
+- Added selection of multiple audio files, side-by-side Files and playlist panels on wide windows, missing-track checks and separate local playlist storage. See the [E review](docs/Milestone-E.md).
+- Documented the optional per-user desktop shortcut and Explorer menu configured on the development PC. Running a build makes no shell changes.
+
 ## 0.4.0 · Milestone D · Local prototype
 
 - Added full and compact audio playback, embedded cover art, track metadata, a live spectrum and shared transport controls. Returning from another section keeps the current track paused.

@@ -15,6 +15,8 @@ export { Photo, FormatRow }
 
 import { Audio } from "audio-state.slint";
 export { Audio }
+import { Lists, Sheet, Song } from "playlists-state.slint";
+export { Lists, Sheet, Song }
 import { AudioPlayer } from "audio-player.slint";
 
 export component MainWindow inherits Window {
@@ -72,7 +74,7 @@ export component MainWindow inherits Window {
         if body.playing-video: Player { fullscreen: root.full-screen; }
         property <bool> showing-image: root.current == 3 && Photo.loaded && !Photo.browsing;
         if body.showing-image: Photos { fullscreen: root.full-screen; }
-        property <bool> playing-audio: root.current == 1 && Audio.loaded;
+        property <bool> playing-audio: root.current == 1 && (Audio.loaded || Audio.queue);
         if body.playing-audio: AudioPlayer {
             pinned <=> root.pinned; fullscreen: root.full-screen;
             minimize => { root.minimized = true; }

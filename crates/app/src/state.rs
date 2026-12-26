@@ -139,6 +139,11 @@ impl Session {
             .visible
             .iter()
             .position(|item| Some(&item.path) == b.selected.as_ref());
+        if self.active == Section::Audio {
+            self.audio
+                .lists
+                .reset_marks(ui, selected, self.visible.len());
+        }
         lib.set_selected(-1);
         lib.set_files(tiles::model(
             self.visible.clone(),

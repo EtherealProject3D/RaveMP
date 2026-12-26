@@ -1,6 +1,6 @@
 # RAVE MP · First release
 
-**Status** — [Milestone A.1 is ready for local review](docs/Milestone-A1.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
+**Status** — [Milestone E is ready for local review](docs/Milestone-E.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
 
 ## Confirmed requirements
 
@@ -316,6 +316,8 @@ When a slider or menu has keyboard focus, its own controls take priority. Never 
 **[Milestone C](docs/Milestone-C.md)** adds still-image viewing, image-only navigation, format filters, background decoding and adjacent-image prefetch. The current image, zoom, pan and temporary rotation survive section changes.
 
 **[Milestone D](docs/Milestone-D.md)** tests one GStreamer audio session across full and compact layouts, with a temporary queue, Files, a live spectrum and pause on section changes. The current trial shows one panel at a time. Saved playlists and the equalizer remain planned for both layouts.
+
+**[Milestone E](docs/Milestone-E.md)** adds local saved playlists to both layouts, including creation from the queue, multi-file selection, drag ordering and independent Files and playlist panels on wide windows. The equalizer and custom input settings remain planned.
 
 Keep Slint responsible for layout and input. Let Rust own navigation, session state and commands. Keep GStreamer playback, video presentation and background image decoding in separate modules. This lets us change how frames reach the window without rewriting the controls.
 

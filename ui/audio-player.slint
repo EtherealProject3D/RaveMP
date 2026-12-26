@@ -1,24 +1,26 @@
 import { Audio } from "audio-state.slint";
 import { Theme, Action } from "controls.slint";
 import { Files } from "files.slint";
-import { QueuePanel } from "audio-queue.slint";
+import { AudioPanel } from "audio-panel.slint";
+import { Lists } from "playlists-state.slint";
 import { Compact } from "audio-compact.slint";
 import { Tool, Artwork, Spectrum, Transport } from "audio-controls.slint";
 
 component NowPlaying inherits Rectangle {
     property <bool> tiny: self.width < 510px && self.height <= 353px;
     property <bool> stack: self.width < 655px && self.height > 353px;
-    property <length> art: tiny ? 0px : stack ? min(410px,self.height - 210px,self.width * 0.74) :
+    property <length> art: tiny ? 0px : stack ? min(410px,self.height - (self.width<530px ? 230px : 210px),self.width * 0.74) :
         max(0px,min(self.height * 0.74,self.width * 0.39,530px));
+    property <length> top: max(self.width<530px ? 40px : 21px, (self.height - self.art - 170px)/2);
     property <length> pad: (self.width - self.art - self.width * 0.45) / 3;
     background: @radial-gradient(circle,#172951,#0b1428 65%,#080d16);
     if !root.tiny: Artwork { width: root.art; height: self.width;
         x: root.stack ? (root.width - self.width)/2 : root.pad;
-        y: root.stack ? 21px : (root.height - self.height)/2; border-radius: 10px; }
+        y: root.stack ? root.top : (root.height - self.height)/2; border-radius: 10px; }
     Rectangle {
         x: root.tiny ? 20px : root.stack ? 10px : 2 * root.pad + root.art;
         width: root.tiny ? root.width - 40px : root.stack ? root.width - 20px : root.width - self.x - root.pad;
-        y: root.stack ? root.art + 28px : (root.height - self.height)/2 + 14px;
+        y: root.stack ? root.art + root.top + 7px : (root.height - self.height)/2 + 14px;
         height: root.stack ? 154px : min(245px,root.height - 64px);
         VerticalLayout {
             spacing: root.stack || root.height < 290px ? 2px : 6px;
@@ -50,10 +52,18 @@ export component AudioPlayer inherits Rectangle {
     callback minimize();
     callback quit();
     callback navigate(int);
-    property <length> side: Audio.compact ? self.width : Audio.files ?
-        (self.width < 845px ? self.width : max(480px,self.width*0.48)) :
-        Audio.queue ? clamp(self.width * 0.37,305px,520px) : 0px;
-    property <length> stage: self.width - self.side;
+    property <bool> dual: !Audio.compact && self.width >= (Audio.loaded ? 1140px : 800px);
+    changed fullscreen => { Lists.panel-y=root.fullscreen ? 0px : Theme.title-height; }
+    changed dual => { Lists.dual = root.dual; }
+    init => { Lists.panel-y=root.fullscreen ? 0px : Theme.title-height; Lists.dual = root.dual; Lists.panel-start = root.panel-start; Lists.panel-end=root.panel-end; Lists.panel-bottom=root.available; }
+    property <bool> browse: (Audio.files || !Audio.loaded) && (!Audio.queue || dual);
+    property <length> panel: !Audio.queue ? 0px : Audio.compact || (!Audio.loaded && !dual) ? self.width :
+        clamp(self.width * (browse ? 0.29 : 0.37),305px,520px);
+    property <length> files-width: !browse ? 0px : Audio.compact || !Audio.loaded ? self.width - panel :
+        Audio.queue ? max(480px,self.width*0.32) : (self.width < 845px ? self.width : max(480px,self.width*0.48));
+    property <length> stage: self.width - self.panel - self.files-width;
+    property <length> start: Audio.left ? panel : files-width;
+    property <length> available: self.height - (Audio.compact ? 150px : Audio.loaded ? 68px : 0px);
     background: #080d16;
     if Audio.compact: Compact {
         y: 0px; width: parent.width; pinned <=> root.pinned;
@@ -62,19 +72,25 @@ export component AudioPlayer inherits Rectangle {
         navigate(i) => { root.navigate(i); }
     }
     if !Audio.compact && root.stage>0px: NowPlaying {
-        x: Audio.left || Audio.files ? root.side : 0px;
+        x: root.start;
         y: 0px; width: root.stage; height: root.height - 68px;
     }
-    if Audio.files || Audio.queue: Rectangle {
-        x: Audio.compact || Audio.left || Audio.files ? 0px : root.width - self.width;
-        y: Audio.compact ? 150px : 0px;
-        width: root.side; height: root.height - (Audio.compact ? 150px : 68px);
-        if Audio.queue: QueuePanel {}
-        if Audio.files: Files {}
+    if root.browse: Files {
+        x: Audio.left ? root.width - self.width : 0px;
+        y: Audio.compact ? 150px : 0px; width: root.files-width; height: root.available;
     }
-    if !Audio.compact: Transport { y: parent.height - self.height; fullscreen: root.fullscreen; }
+    property <length> panel-start: Audio.left ? 0px : root.width - root.panel;
+    changed panel-start => { Lists.panel-start = root.panel-start; }
+    property <length> panel-end: panel-start + panel;
+    changed panel-end => { Lists.panel-end=root.panel-end; }
+    changed available => { Lists.panel-bottom=root.available; }
+    if Audio.queue: AudioPanel {
+        x: Audio.left ? 0px : root.width - self.width;
+        y: Audio.compact ? 150px : 0px; width: root.panel; height: root.available;
+    }
+    if !Audio.compact && Audio.loaded: Transport { y: parent.height - self.height; fullscreen: root.fullscreen; }
     if !Audio.compact && root.stage>0px: HorizontalLayout {
-        x: (Audio.left || Audio.files ? root.side : 0px) + root.stage - 116px;
+        x: root.start + root.stage - 116px;
         y: 6px;
         width: 108px; height: 32px; spacing: 4px;
 

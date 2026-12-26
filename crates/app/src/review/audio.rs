@@ -1,3 +1,4 @@
+mod playlists;
 use super::photos::pointer::click;
 use crate::{Audio, Library, MainWindow};
 use slint::{ComponentHandle, Model, Rgba8Pixel, SharedPixelBuffer, Timer, VecModel};
@@ -57,6 +58,18 @@ fn prepare(ui: &MainWindow, case: &str) -> u64 {
         mixed(ui);
         return 6400;
     }
+    if case == "audioMissing" {
+        return playlists::missing(ui);
+    }
+    if case.contains("Wide") {
+        ui.window().set_size(slint::LogicalSize::new(1336., 750.));
+    }
+    if case == "audioWideDrag" {
+        return playlists::drag(ui);
+    }
+    if case.starts_with("audioSaved") {
+        return playlists::exercise(ui, case);
+    }
     let tag = case.to_string();
     if tag == "audioContinuity" {
         continuity(ui);
@@ -98,7 +111,9 @@ fn prepare(ui: &MainWindow, case: &str) -> u64 {
         if tag.contains("Compact") || (tag.starts_with("audioReference") && !tag.contains("Full")) {
             cmd("compact");
         }
-        if tag.contains("Queue") {
+        if tag.contains("List") {
+            playlists::preview(&ui, &tag);
+        } else if tag.contains("Queue") {
             cmd("queue");
         }
         if tag.contains("Files") {

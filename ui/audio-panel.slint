@@ -1,0 +1,51 @@
+import { Audio } from "audio-state.slint";
+import { Lists, Sheet } from "playlists-state.slint";
+import { QueuePanel } from "audio-queue.slint";
+import { Playlists } from "playlists.slint";
+import { PlaylistForm } from "playlist-form.slint";
+import { Theme, Action } from "controls.slint";
+
+export component AudioPanel inherits Rectangle {
+    background: #0a0f19;
+    property <bool> saved: Lists.playlists || !Audio.loaded;
+    if !saved: QueuePanel {}
+    if saved && Lists.ready: Rectangle {
+        y: 48px; height: parent.height - 48px;
+        if Lists.page==Sheet.create || Lists.page==Sheet.rename || Lists.page==Sheet.delete: PlaylistForm {}
+        if Lists.page==Sheet.library || Lists.page==Sheet.tracks || Lists.page==Sheet.picker: Playlists {}
+    }
+    if saved && !Lists.ready: Text {
+        color: Theme.ink; font-size: 14px;
+        text: Lists.unreadable ? "Could not read playlists.json" : "Loading playlists…";
+    }
+    Rectangle { y: 0px; height: 1px; background: Theme.rule; }
+    Rectangle { x: 12px; width: parent.width - 24px; y: 46px; height: 1px; background: Theme.rule; }
+    HorizontalLayout {
+        x: 8px; y: 6px; width: parent.width - 16px; height: 37px; spacing: 3px;
+        if Audio.loaded: Action { width: 69px; label: "Queue"; type-size: 15px; type-weight: root.saved ? 500 : 700;
+            invoked => { Lists.playlists=false; Lists.menu=false; } }
+        Action { width: 90px; label: "Playlists"; type-size: 15px; type-weight: root.saved ? 700 : 500;
+            invoked => { Lists.playlists=true; } }
+        Rectangle { horizontal-stretch: 1; }
+        if !Audio.compact: Action { width: 76px; label: Audio.left ? "Dock right" : "Dock left";
+            type-size: 12px; invoked => { Audio.command("dock",0); } }
+        if Audio.compact: Action { width: 72px; label: "Files"; glyph: @image-url("icons/folder.svg");
+            type-size: 13px; invoked => { Audio.command("files",0); } }
+        Action { width: 30px; label: "Close panel"; icon-only: true; glyph: @image-url("icons/down.svg");
+            invoked => { Audio.command("queue",0); } }
+    }
+    Rectangle { x: root.saved && Audio.loaded ? 84px : 12px; width: root.saved ? 82px : 60px;
+        y: 45px; height: 3px; border-radius: 2px; background: Theme.accent; }
+    if Lists.unsaved: Rectangle {
+        y: 1px; height: 44px; background: #481d2b;
+        Text { x: 8px; text: "Playlists not saved"; color: Theme.ink; font-size: 13px; }
+        Action { x: parent.width - 112px; width: 64px; height: 30px; label: "Retry";
+            invoked => { Lists.command("retry",0); } }
+        Action { x: parent.width - 40px; width: 30px; height: 30px; icon-only: true;
+            label: "Close"; glyph: @image-url("icons/down.svg"); invoked => { Audio.command("queue",0); } }
+    }
+    if Lists.dragging: Rectangle {
+        background: #082437c0; border-color: Theme.accent; border-width: 2px;
+        Text { text: root.saved ? "Add to playlist" : "Add to queue"; color: Theme.accent; font-size: 19px; }
+    }
+}

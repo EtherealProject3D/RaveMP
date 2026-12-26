@@ -1,0 +1,56 @@
+import { Lists, Sheet } from "playlists-state.slint";
+import { Audio } from "audio-state.slint";
+import { Theme, Action } from "controls.slint";
+import { Library } from "library.slint";
+
+export component PlaylistForm inherits Rectangle {
+    property <bool> deleting: Lists.page==Sheet.delete;
+    property <bool> creating: Lists.page==Sheet.create;
+    property <length> gap: self.height < 216px ? 5px : 13px;
+    property <length> pad: self.width < 340px ? 12px : 18px;
+    Rectangle {
+        width: parent.width - root.pad*2; y: root.gap;
+        height: min(parent.height - root.gap*2,195px);
+        Text { y: 0px; x: 0px; height: 28px; width: parent.width; color: Theme.ink; font-weight: 700;
+            font-size: 20px; text: root.deleting ? "Delete playlist?" : root.creating ? "New playlist" : "Rename playlist"; }
+        if root.deleting: Text {
+            x: 0px; y: 39px; width: parent.width; color: #bdc9df; font-size: 14px; wrap: word-wrap;
+            height: parent.height - 86px; overflow: elide;
+            text: "Your audio files will stay on disk. Remove “" + Lists.names[Lists.selected] + "” from Playlists?";
+        }
+        if !root.deleting: Rectangle {
+            y: 28px + root.gap; width: parent.width; height: 36px; border-radius: 5px;
+            border-width: 1px; border-color: entry.has-focus ? Theme.accent : #7589a8; background: #050911;
+            init => { entry.focus(); }
+            entry := TextInput {
+                width: parent.width - 16px; height: parent.height;
+                text <=> Lists.draft; accessible-label: "Playlist name"; single-line: true;
+                font-size: 16px; color: Theme.ink; vertical-alignment: center;
+                enabled: !Library.blocked;
+                edited => { Lists.error=""; }
+                accepted => { Lists.command("submit",0); }
+            }
+        }
+        if root.creating && Lists.pending==0 && Audio.loaded: Rectangle {
+            y: 71px + root.gap; height: 26px;
+            Rectangle { x: 1px; width: 17px; height: 17px; border-radius: 3px; border-width: 1px;
+                border-color: Theme.accent; background: Lists.include ? Theme.accent : transparent;
+                if Lists.include: Image { width: 14px; height: 14px; source: @image-url("icons/check.svg"); colorize: #050e16; } }
+            Text { x: 26px; width: parent.width - 26px; text: "Include current queue ("+Audio.tracks.length+" tracks)";
+                font-size: 13px; color: Theme.ink; overflow: elide; }
+            TouchArea { mouse-cursor: pointer; accessible-role: checkbox; accessible-checked: Lists.include;
+                accessible-label: "Include current queue"; accessible-action-default => { Lists.include=!Lists.include; }
+                clicked => { Lists.include=!Lists.include; } }
+        }
+        if root.creating && Lists.pending>0: Text { x: 0px; y: 71px + root.gap; height: 24px;
+            text: "Adding " + Lists.pending + (Lists.pending==1 ? " track" : " tracks"); color: Theme.accent; font-size: 13px; }
+        if Lists.error!="": Text { y: 98px + root.gap; height: 18px; x: 0px; width: parent.width;
+            text: Lists.error; font-size: 12px; color: #ff9fa9; overflow: elide; }
+        HorizontalLayout { x: parent.width - 234px; width: 234px; height: 34px; y: parent.height - 34px; spacing: 10px;
+            Action { width: 82px; label: "Cancel"; outlined: true; invoked => { Lists.command("cancel",0); } }
+            Action { width: 142px; label: root.deleting ? "Delete playlist" : root.creating ? "Create playlist" : "Save name";
+                primary: !root.deleting; danger: root.deleting; outlined: root.deleting;
+                invoked => { Lists.command(root.deleting ? "confirm" : "submit",0); } }
+        }
+    }
+}
