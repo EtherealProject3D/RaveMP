@@ -1,3 +1,4 @@
+import { Keys } from "bindings.slint";
 import { Settings } from "settings.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
@@ -28,7 +29,7 @@ export component Player inherits Rectangle {
     }
     single := Timer {
         interval: 300ms; running: false;
-        triggered => {self.running=false; if !Library.blocked {Video.command("toggle",0);} }
+        triggered => {self.running=false; if !Library.blocked {Keys.surface("Left click");} }
     }
     if Video.frame.width > 0: Image {
         source: Video.frame; image-fit: contain; width: root.width; height: root.height;
@@ -41,6 +42,11 @@ export component Player inherits Rectangle {
         height: min(root.height,root.width / max(0.001,root.aspect));
         enabled: !Library.blocked;
         mouse-cursor: root.show ? MouseCursor.default : MouseCursor.none;
+        pointer-event(e) => {
+            if e.kind==PointerEventKind.up {
+                if e.button==PointerEventButton.right {Keys.surface("Right click");}
+                if e.button==PointerEventButton.middle {Keys.surface("Middle click");}
+            }}
         clicked => {
             if Video.menu { Video.menu=false; }
             else if single.running {single.running=false;Video.command("fullscreen",0);}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 · G · Controls
+
+Added two editable bindings per action with viewer-specific conflict resolution and a staged reset.
+
 ## 0.6.0 · F · Options
 
 Added per-viewer startup choices and staged changes to Files, history, layout, frame stepping, video navigation and folder boundaries.

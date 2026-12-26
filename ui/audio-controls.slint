@@ -1,3 +1,4 @@
+import { Keys } from "bindings.slint";
 import { Audio } from "audio-state.slint";
 import { Theme, Action } from "controls.slint";
 import { Library } from "library.slint";
@@ -28,6 +29,12 @@ export component Artwork inherits Rectangle {
     if Audio.cover.width == 0: Image {
         source: @image-url("icons/audio.svg"); colorize: Theme.accent;
         width: parent.width * 0.46; height: self.width;
+    }
+    TouchArea { enabled: !Library.blocked; clicked=>{Keys.surface("Left click");} pointer-event(e) => {
+            if e.kind==PointerEventKind.up {
+                if e.button==PointerEventButton.right {Keys.surface("Right click");}
+                if e.button==PointerEventButton.middle {Keys.surface("Middle click");}
+            }}
     }
 }
 

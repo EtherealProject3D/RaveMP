@@ -1,3 +1,4 @@
+use crate::bindings::editor;
 use crate::{
     Audio, FolderChoice, MainWindow, Settings,
     preferences::{Preferences, shortcuts},
@@ -57,7 +58,17 @@ impl Behavior {
 fn draft(ui: &MainWindow, p: &Preferences, page: i32) {
     let o = ui.global::<Settings>();
     let b = &p.behavior;
-    if page < 0 || page == 0 {
+    if page < 0 || page == 3 {
+        editor::load(
+            ui,
+            &p.bindings,
+            if page < 0 { b.arrows } else { o.get_arrows() },
+        );
+    }
+    if page == 2 {
+        editor::arrows(ui, false);
+    }
+    if page <= 0 {
         o.set_pin(page < 0 && ui.get_pinned());
     }
     if page < 0 || page == 1 {
@@ -130,6 +141,8 @@ fn apply(ui: &MainWindow, s: &mut Session) {
     b.arrows = o.get_arrows();
     b.neighbor = o.get_neighbor();
     b.layout = o.get_layout();
+    s.prefs.bindings = editor::save(ui);
+    s.bindings = editor::rows(&s.prefs.bindings, b.arrows);
     if s.prefs.images.mode != o.get_filter() {
         s.persistence(ui, o.get_filter());
     }

@@ -29,6 +29,7 @@ pub struct Session {
     pub started: [bool; 4],
     pub active: Section,
     pub browsers: [Browser; 4],
+    pub bindings: Vec<crate::Binding>,
     pub prefs: Preferences,
     pub visible: Rc<[Entry]>,
     pub resume: Vec<PathBuf>,
@@ -73,6 +74,7 @@ impl Session {
             shortcuts,
             worker: Worker::new(),
             writer,
+            bindings: crate::bindings::editor::rows(&prefs.bindings, prefs.behavior.arrows),
             prefs,
             serial: 0,
         }

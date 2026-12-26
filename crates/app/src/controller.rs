@@ -72,6 +72,7 @@ pub fn bind(ui: &MainWindow) {
     session.dashboard(ui);
     session.image_options(ui);
     let state = Rc::new(RefCell::new(session));
+    crate::bindings::bind(ui, state.clone());
     crate::options::bind(ui, state.clone());
     crate::video_input::bind(ui, state.clone());
     crate::audio::bind(ui, state.clone());
@@ -241,7 +242,8 @@ fn inputs(ui: &MainWindow, state: State) {
         let Some(ui) = weak.upgrade() else {
             return EventResult::Propagate;
         };
-        if crate::audio::handle(&ui, event, modifiers)
+        if crate::bindings::handle(&ui, &state, event, modifiers)
+            || crate::audio::handle(&ui, event, modifiers)
             || crate::video_input::handle(&ui, event, modifiers)
             || crate::photos::handle(&ui, event, modifiers)
         {

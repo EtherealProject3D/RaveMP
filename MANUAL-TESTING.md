@@ -6,3 +6,7 @@ Use copies of representative media. Record the build, monitor scale, device, res
 
 - [ ] **P1 · Disconnected storage.** Pick a removable drive as the last folder and a local folder as home. Exit, unplug the drive, reopen and visit that viewer. Expect the home folder or This PC, a responsive window and no media autoplay. Reconnect and confirm the drive can be browsed. Requires physical media removal.
 - [ ] **P1 · Native folder picker.** Open the gear, browse to a folder with non-ASCII characters, cancel, then repeat with Apply. Only the second choice should survive restart. Check the Windows picker and keyboard focus on your desktop.
+
+## G · Controls
+
+- [ ] **P1 · Device input.** Assign a side button and a key on your keyboard layout, try both across the three viewers and then type in search and playlist fields. Expect only the active viewer to respond, with text editing uninterrupted. Check physical mouse drivers and any non-US layout.

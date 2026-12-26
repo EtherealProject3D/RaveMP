@@ -8,7 +8,7 @@ use crate::{Lists, Sheet};
 use slint::{
     ComponentHandle,
     winit_030::winit::{
-        event::{ElementState, MouseButton, WindowEvent},
+        event::{ElementState, WindowEvent},
         keyboard::{Key, ModifiersState, NamedKey},
     },
 };
@@ -203,15 +203,6 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
         return false;
     }
     let (name, value) = match event {
-        WindowEvent::MouseInput {
-            state: ElementState::Pressed,
-            button,
-            ..
-        } if !a.get_files() => match button {
-            MouseButton::Back => ("next", -1.),
-            MouseButton::Forward => ("next", 1.),
-            _ => return false,
-        },
         WindowEvent::KeyboardInput { event, .. }
             if event.state == ElementState::Pressed && !mods.alt_key() =>
         {
@@ -230,30 +221,10 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
                 Key::Character(c) if mods.control_key() && !event.repeat => {
                     match c.to_ascii_lowercase().as_str() {
                         "m" => ("compact", 0.),
-                        "w" => ("close", 0.),
+
                         _ => return false,
                     }
                 }
-                _ if editing
-                    || (a.get_files() && (!a.get_queue() || p.get_dual()))
-                    || mods.control_key() =>
-                {
-                    return false;
-                }
-                Key::Named(NamedKey::ArrowUp) => ("volume", a.get_volume() + 0.05),
-                Key::Named(NamedKey::ArrowDown) => ("volume", a.get_volume() - 0.05),
-                _ if event.repeat => return false,
-                Key::Named(NamedKey::Space) => ("toggle", 0.),
-                Key::Named(NamedKey::ArrowLeft) => ("next", -1.),
-                Key::Named(NamedKey::ArrowRight) => ("next", 1.),
-                Key::Character(c) => match c.to_ascii_lowercase().as_str() {
-                    "m" => ("mute", 0.),
-                    "j" => ("skip", -10.),
-                    "l" => ("skip", 10.),
-                    "q" => ("queue", 0.),
-                    "f" => ("files", 0.),
-                    _ => return false,
-                },
                 _ => return false,
             }
         }

@@ -17,6 +17,12 @@ pub fn run(ui: &MainWindow, tag: &str) {
             row.view = 1;
             row.last = false;
             rows.set_row_data(1, row);
+            let k = ui.global::<crate::Keys>();
+            k.set_capture(0);
+            k.invoke_assign("Right".into(), false);
+            assert!(!k.get_conflict().is_empty());
+            k.invoke_assign("Right".into(), true);
+            assert!(k.get_rows().row_data(1).unwrap().first.is_empty());
             o.set_hold(false);
             o.set_wrap(true);
             o.set_neighbor(2);
@@ -24,6 +30,14 @@ pub fn run(ui: &MainWindow, tag: &str) {
             assert!(!ui.get_show_options() && o.get_wrapping() && !o.get_stepping());
         }
         "settingsReload" => {
+            assert_eq!(
+                ui.global::<crate::Keys>()
+                    .get_rows()
+                    .row_data(0)
+                    .unwrap()
+                    .first,
+                "Right"
+            );
             assert!(!o.get_hold() && o.get_wrap() && o.get_neighbor() == 2);
             o.set_page(2);
             o.invoke_command("reset".into(), 0);
@@ -39,6 +53,7 @@ pub fn run(ui: &MainWindow, tag: &str) {
                 assert!(!ui.global::<crate::Video>().get_loaded());
             });
         }
+        "settingsControls" => o.set_page(3),
         "settingsBehavior" => o.set_page(2),
         _ => {}
     }

@@ -10,6 +10,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Preferences {
+    pub bindings: crate::bindings::Map,
     pub behavior: crate::options::Behavior,
     pub audio_left: bool,
     pub panel: i32,
@@ -45,6 +46,7 @@ pub fn shortcuts() -> Vec<PathBuf> {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            bindings: Default::default(),
             behavior: Default::default(),
             audio_left: false,
             panel: 1,

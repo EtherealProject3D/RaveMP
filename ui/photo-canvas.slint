@@ -1,3 +1,4 @@
+import { Keys } from "bindings.slint";
 import { Library } from "library.slint";
 import { Photo } from "photo-state.slint";
 
@@ -43,11 +44,16 @@ export component PhotoCanvas inherits Rectangle {
         transform-rotation: -90deg * Photo.turns;
         accessible-label: Photo.title;
     }
+    single := Timer {interval: 300ms;running:false;triggered=>{self.running=false; Keys.surface("Left click");}}
     touch := TouchArea {
         enabled: !Library.blocked && !Photo.menu && !Photo.loading && Photo.frame.width>0;
         mouse-cursor: !root.awake ? MouseCursor.none : root.limit-x>0px || root.limit-y>0px ?
             (self.pressed ? MouseCursor.grabbing : MouseCursor.grab) : MouseCursor.default;
         pointer-event(e) => {
+            if e.kind==PointerEventKind.up {
+                if e.button==PointerEventButton.right {Keys.surface("Right click");}
+                if e.button==PointerEventButton.middle {Keys.surface("Middle click");}
+            }
             if e.kind==PointerEventKind.down {
                 root.origin-x=root.offset-x;
                 root.origin-y=root.offset-y;
@@ -66,6 +72,7 @@ export component PhotoCanvas inherits Rectangle {
             }
             return accept;
         }
-        double-clicked => {Photo.command("fullscreen",0);}
+        clicked => {if abs(self.pressed-x - self.mouse-x)<4px && abs(self.pressed-y - self.mouse-y)<4px {single.running=true;}}
+        double-clicked => {single.running=false;Photo.command("fullscreen",0);}
     }
 }

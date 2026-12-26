@@ -2,7 +2,7 @@ use crate::{Library, MainWindow, Photo, selection::Section, state::State};
 use slint::{
     ComponentHandle,
     winit_030::winit::{
-        event::{ElementState, MouseButton, WindowEvent},
+        event::{ElementState, WindowEvent},
         keyboard::{Key, ModifiersState, NamedKey},
     },
 };
@@ -12,7 +12,6 @@ pub fn bind(ui: &MainWindow, state: State) {
     ui.global::<Photo>().on_command(move |name, value| {
         let Some(ui) = weak.upgrade() else { return };
         let mut s = state.borrow_mut();
-
         if ui.get_show_options() {
             match name.as_str() {
                 "persistence" => s.persistence(&ui, value),
@@ -82,22 +81,6 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
     if matches!(event, WindowEvent::CursorLeft { .. }) {
         p.set_keep_awake(false);
     }
-    if let WindowEvent::MouseInput {
-        state: ElementState::Pressed,
-        button,
-        ..
-    } = event
-        && viewing
-        && !p.get_menu()
-    {
-        let direction = match button {
-            MouseButton::Back => -1,
-            MouseButton::Forward => 1,
-            _ => return false,
-        };
-        p.invoke_command("next".into(), direction);
-        return true;
-    }
     let WindowEvent::KeyboardInput { event: key, .. } = event else {
         return false;
     };
@@ -140,22 +123,9 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
     match &key.logical_key {
         Key::Named(NamedKey::Tab) => {
             p.set_keep_awake(true);
-            return false;
+            false
         }
-        Key::Named(NamedKey::ArrowLeft) => p.invoke_command("next".into(), -1),
-        Key::Named(NamedKey::ArrowRight) => p.invoke_command("next".into(), 1),
-        Key::Named(NamedKey::F5) => return true,
-        Key::Character(c) => match c.as_str() {
-            "0" => p.invoke_fit(),
-            "1" => p.invoke_actual(),
-            "+" | "=" => p.invoke_magnify(1),
-            "-" => p.invoke_magnify(-1),
-            "i" | "I" if !key.repeat && p.get_count() > 0 => p.set_info(!p.get_info()),
-            "r" | "R" if !key.repeat => p.invoke_rotate(),
-            "f" | "F" if !key.repeat => p.invoke_command("edit".into(), 0),
-            _ => return false,
-        },
-        _ => return false,
+        Key::Named(NamedKey::F5) => true,
+        _ => false,
     }
-    true
 }

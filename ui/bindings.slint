@@ -1,0 +1,50 @@
+import { Theme,Action } from "controls.slint";
+import { Label } from "settings-widgets.slint";
+export struct Binding {view:int,name:string,first:string,second:string}
+export global Keys {
+    in property <[Binding]> rows;
+    in-out property <int> capture: -1;
+    in-out property <string> conflict;
+    in-out property <string> pending;
+    callback assign(string,bool);
+    callback arrows(bool);
+    callback surface(string);
+}
+export component KeyList inherits Rectangle {
+    for name[i] in ["Viewer","Action","Primary","Alternate"]: Label {
+        x: i==0 ? 0px : i==1 ? parent.width*0.18 : parent.width*(0.5+(i - 2)*0.25);
+        text: name; color: Theme.accent; y: 0px; height: 32px;
+    }
+    for row[i] in Keys.rows: Rectangle {
+        y: 32px + i*42px; height: 42px;
+        Rectangle { y: 0px; height: 1px; background: Theme.rule; }
+        Label { x: 0px; text: row.view==1 ? "Audio" : row.view==2 ? "Video" : "Images"; color: #9aaec9; }
+        Label { x: parent.width*0.18; text: row.name; }
+        for key[j] in [row.first,row.second]: Action {
+            width: parent.width*0.25 - 8px; height: 32px; x: parent.width*(0.5+j*0.25);
+            label: key=="" ? "Assign" : key; outlined: key!="";
+            invoked => {Keys.conflict="";Keys.capture=i*2+j;}
+        }
+    }
+}
+export component Capture inherits Rectangle {
+    background: #040815dd;
+    TouchArea {}
+    Rectangle {
+        width: min(470px,parent.width - 32px);height: 219px;background: #0c1526;
+        border-radius: 10px; border-color: Theme.rule;border-width: 1px;
+        Label {x: 20px;y: 15px;text: Keys.rows[floor(Keys.capture/2)].name;font-size: 20px;font-weight: 700;}
+        Label {x: 20px;y: 53px;text: Keys.conflict!="" ? Keys.conflict : "Press a key combination or choose a mouse action"; }
+        if Keys.conflict=="": Rectangle {
+            y: 94px;height: 73px;
+            for key[i] in ["Left click","Middle click","Right click","Mouse back","Mouse forward"]: Action {
+                x: 18px+mod(i,3)*145px; y: floor(i/3)*36px; width: 138px; height: 31px; label: key;outlined:true;
+                invoked => {Keys.assign(key,false);}
+            }
+        }
+        Action {x: 16px;y: 173px;width: 100px;height: 32px;label: "Cancel";invoked=>{Keys.capture=-1;}}
+        Action {x: parent.width - 136px;y: 173px;width: 118px;height: 32px;primary:true;
+            label: Keys.conflict!="" ? "Reassign" : "Clear";
+            invoked => {Keys.assign(Keys.conflict!="" ? Keys.pending : "",Keys.conflict!="");}}
+    }
+}

@@ -5,7 +5,7 @@ use crate::{
 use slint::{
     ComponentHandle,
     winit_030::winit::{
-        event::{ElementState, MouseButton, WindowEvent},
+        event::{ElementState, WindowEvent},
         keyboard::{Key, ModifiersState, NamedKey},
     },
 };
@@ -101,28 +101,11 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
         WindowEvent::CursorLeft { .. } => v.set_over_controls(false),
         _ => {}
     }
-    if let WindowEvent::MouseInput {
-        button,
-        state: ElementState::Pressed,
-        ..
-    } = event
-        && !v.get_browsing()
-    {
-        let delta = match button {
-            MouseButton::Back => -1.,
-            MouseButton::Forward => 1.,
-            _ => return false,
-        };
-        v.invoke_command("neighbor".into(), delta);
-        return true;
-    }
     let WindowEvent::KeyboardInput { event: key, .. } = event else {
         return false;
     };
     if key.state == ElementState::Released {
-        if matches!(&key.logical_key,Key::Character(c) if matches!(c.as_str(),","|".")) {
-            v.set_hold(0);
-        }
+        v.set_hold(0);
         return false;
     }
     if key.logical_key == Key::Named(NamedKey::Escape) {
@@ -142,53 +125,8 @@ pub fn handle(ui: &MainWindow, event: &WindowEvent, mods: ModifiersState) -> boo
         return false;
     }
     v.invoke_wake();
-    let (action, value) = match &key.logical_key {
-        Key::Named(NamedKey::Tab) => {
-            v.set_keyboard_focus(true);
-            return false;
-        }
-        Key::Named(NamedKey::ArrowLeft | NamedKey::ArrowRight) => {
-            let delta = if key.logical_key == Key::Named(NamedKey::ArrowLeft) {
-                -1.
-            } else {
-                1.
-            };
-            if mods.control_key() || ui.global::<crate::Settings>().get_switch_arrows() {
-                ("neighbor", delta)
-            } else {
-                ("skip", delta * 10.)
-            }
-        }
-        Key::Character(c) if mods.control_key() && c.eq_ignore_ascii_case("w") => ("close", 0.),
-        _ if mods.control_key() => return false,
-        Key::Named(NamedKey::ArrowUp) => ("volume", v.get_volume() + 0.05),
-        Key::Named(NamedKey::ArrowDown) => ("volume", v.get_volume() - 0.05),
-        Key::Named(NamedKey::F5) => return true,
-        Key::Named(NamedKey::Space) => ("toggle", 0.),
-        Key::Character(c) => match c.as_str() {
-            " " => ("toggle", 0.),
-            "," | "." if !v.get_playing() => {
-                if !key.repeat {
-                    v.set_hold(if c == "," { -1 } else { 1 });
-                    v.invoke_command("step".into(), v.get_hold() as f32);
-                }
-                return true;
-            }
-            "j" | "J" => ("skip", -10.),
-            "l" | "L" => ("skip", 10.),
-            "m" | "M" => ("mute", 0.),
-            "i" | "I" => {
-                if !key.repeat {
-                    v.set_info(!v.get_info());
-                }
-                return true;
-            }
-            _ => return false,
-        },
-        _ => return false,
-    };
-    if !key.repeat || matches!(action, "volume" | "skip") {
-        v.invoke_command(action.into(), value);
+    if key.logical_key == Key::Named(NamedKey::Tab) {
+        v.set_keyboard_focus(true);
     }
-    true
+    key.logical_key == Key::Named(NamedKey::F5)
 }
