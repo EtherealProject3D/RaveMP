@@ -9,12 +9,38 @@ pub struct Metadata {
     pub artist: String,
     pub album: String,
     pub year: Option<i32>,
+    pub bitrate: u32,
+    pub fallback: Option<Artwork>,
     pub cover: Option<Artwork>,
     pub format: String,
 }
 
 impl Metadata {
+    pub fn new(path: &std::path::Path) -> Self {
+        let fallback = path.parent().and_then(|folder| {
+            ["cover.jpg", "folder.jpg", "cover.png"]
+                .iter()
+                .find_map(|name| {
+                    let f = folder.join(name);
+                    let meta = f.symlink_metadata().ok()?;
+                    if !meta.is_file() || meta.len() > 12 * 1024 * 1024 {
+                        return None;
+                    }
+                    decode(&std::fs::read(f).ok()?)
+                })
+        });
+        Self {
+            fallback,
+            ..Self::default()
+        }
+    }
     pub fn read(&mut self, t: &gst::TagListRef) {
+        if let Some(tag) = t
+            .get::<tags::Bitrate>()
+            .or_else(|| t.get::<tags::NominalBitrate>())
+        {
+            self.bitrate = tag.get();
+        }
         if let Some(tag) = t.get::<tags::Title>() {
             self.title = tag.get().to_owned();
         }
@@ -63,7 +89,10 @@ fn artwork(sample: gst::Sample) -> Option<Artwork> {
         return None;
     }
     let map = buffer.map_readable().ok()?;
-    let mut reader = image::ImageReader::new(std::io::Cursor::new(map.as_slice()))
+    decode(map.as_slice())
+}
+fn decode(data: &[u8]) -> Option<Artwork> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(data))
         .with_guessed_format()
         .ok()?;
     let mut limits = image::Limits::default();

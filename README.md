@@ -30,6 +30,10 @@ Open the gear for Files & Home. Each viewer can open its home folder or last suc
 
 In Options → Controls, choose a slot, press a key combination or choose a mouse action. Reassign moves an occupied shortcut within that viewer. Clear removes a single binding. Apply saves all changes. The Behavior arrow preset replaces the four video seek and neighbor bindings. Left, middle and right clicks target the image, video or album art. Double-click on a photo or video still controls fullscreen. Escape, Tab, F5, F11, Ctrl+O, Ctrl+Shift+O, Ctrl+1 through 4, Ctrl+M and Ctrl+P stay reserved.
 
+### H · Equalizer and track details
+
+Open the queue and select EQ or Equalizer in either layout. Drag a slider or use its wheel to adjust a band, double-click to zero one, or reset all bands. The switch bypasses the saved curve. Presets use the GStreamer band centers, rounded in the display. Embedded artwork takes priority over local cover.jpg, folder.jpg and cover.png. Inactive rows use filenames to avoid scanning every track.
+
 ### Playing audio
 
 Open a local MP3, FLAC, WAV, Ogg, M4A, AAC or Opus file. Playback starts with the audio files in that folder in natural order. Click the inward arrows above the album artwork area or press **Ctrl+M** for the compact player. Use the outward arrows to return. The pin keeps the window on top. In compact mode, click the RAVE MP logo to reach Files, the spectrum switch and other sections. Leaving Audio pauses playback.

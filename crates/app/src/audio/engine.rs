@@ -4,6 +4,7 @@ use std::path::Path;
 
 pub const BANDS: usize = 21;
 pub struct Stream {
+    pub eq: gst::Element,
     pub play: gst::Element,
     bus: gst::Bus,
     filter: gst::Element,
@@ -31,18 +32,20 @@ impl Stream {
             .property("interval", 50_000_000u64)
             .build()
             .map_err(|e| e.to_string())?;
+        let (chain, eq) = super::tone::chain(&filter)?;
         let play = gst::ElementFactory::make("playbin3")
             .property("uri", uri.as_str())
-            .property("audio-filter", &filter)
+            .property("audio-filter", &chain)
             .property_from_str("flags", "audio+soft-volume")
             .build()
             .map_err(|e| e.to_string())?;
         let bus = play.bus().ok_or("Missing audio bus")?;
         let stream = Self {
             play,
+            eq,
             bus,
             filter,
-            meta: Metadata::default(),
+            meta: Metadata::new(path),
             levels: [0.; BANDS],
             duration: 0,
             position: 0,

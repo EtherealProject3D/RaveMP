@@ -14,6 +14,7 @@ use slint::{
 };
 
 pub fn bind(ui: &MainWindow, state: State) {
+    super::tone::bind(ui, state.clone());
     playlists::bind(ui, state.clone());
     let weak = ui.as_weak();
     let a = ui.global::<Audio>();
@@ -140,6 +141,7 @@ pub fn bind(ui: &MainWindow, state: State) {
                 s.audio.worker.send(id, Command::Stop);
                 a.set_generation(id.wrapping_add(1));
                 a.set_loaded(false);
+                ui.global::<crate::Equalizer>().set_visible(false);
                 ui.global::<Lists>().set_current_path("".into());
                 a.set_cover(Default::default());
                 s.audio.queue = Default::default();

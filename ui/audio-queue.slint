@@ -25,7 +25,9 @@ export component QueuePanel inherits Rectangle {
             background: self.current ? #11294b : pick.has-hover ? #192435 : transparent;
             Text { x: 8px; width: 25px; color: parent.current ? Theme.accent : #90a0b9;
                 font-size: 12px; text: i+1; }
-            Text { x: 36px; width: parent.width - 160px; color: parent.current ? Theme.accent : Theme.ink;
+            if self.current && Audio.cover.width>0: Image {x: 3px; width: 28px; height: 28px; image-fit: cover; source: Audio.cover;}
+            if self.current: Text {x: 36px; y: 22px;height: 17px;width: parent.width - 160px; text: Audio.artist+"  ·  "+Audio.total;overflow: elide; font-size: 11px;color: #b7c8df;}
+            Text { x: 36px; y: parent.current ? 3px : 12px; height: 20px; width: parent.width - 160px; color: parent.current ? Theme.accent : Theme.ink;
                 text: parent.current ? Audio.title : Audio.tracks[i]; font-size: 14px; overflow: elide;
                 font-weight: parent.current ? 700 : 500; }
             pick := TouchArea {

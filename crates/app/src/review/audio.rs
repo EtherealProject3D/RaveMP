@@ -58,6 +58,28 @@ fn prepare(ui: &MainWindow, case: &str) -> u64 {
         mixed(ui);
         return 6400;
     }
+    if case.starts_with("audioEQ") {
+        let a = ui.global::<Audio>();
+        let eq = ui.global::<crate::Equalizer>();
+        a.invoke_command("queue".into(), 0.);
+        eq.set_visible(true);
+        eq.invoke_change(-1, 4);
+        assert_eq!(eq.get_levels().row_data(0), Some(4));
+        eq.invoke_change(-2, 0);
+        assert!(!eq.get_active());
+        eq.invoke_change(0, 6);
+        assert!(eq.get_active());
+        let generation = a.get_generation();
+        if case.contains("Mini") {
+            a.invoke_command("compact".into(), 0.);
+        }
+        after(ui, 450, move |ui| {
+            let a = ui.global::<Audio>();
+            assert_eq!(a.get_generation(), generation);
+            assert!(a.get_playing() && !a.get_failed());
+        });
+        return 1000;
+    }
     if case == "audioMissing" {
         return playlists::missing(ui);
     }

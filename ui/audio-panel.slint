@@ -1,3 +1,4 @@
+import { Equalizer,Mixer } from "equalizer.slint";
 import { Audio } from "audio-state.slint";
 import { Lists, Sheet } from "playlists-state.slint";
 import { QueuePanel } from "audio-queue.slint";
@@ -8,7 +9,9 @@ import { Theme, Action } from "controls.slint";
 export component AudioPanel inherits Rectangle {
     background: #0a0f19;
     property <bool> saved: Lists.playlists || !Audio.loaded;
-    if !saved: QueuePanel {}
+    property <bool> eq: Audio.loaded && !saved && Equalizer.visible;
+    if eq: Mixer {y: 48px;height: parent.height - 48px;}
+    if !saved && !eq: QueuePanel {}
     if saved && Lists.ready: Rectangle {
         y: 48px; height: parent.height - 48px;
         if Lists.page==Sheet.create || Lists.page==Sheet.rename || Lists.page==Sheet.delete: PlaylistForm {}
@@ -22,10 +25,12 @@ export component AudioPanel inherits Rectangle {
     Rectangle { x: 12px; width: parent.width - 24px; y: 46px; height: 1px; background: Theme.rule; }
     HorizontalLayout {
         x: 8px; y: 6px; width: parent.width - 16px; height: 37px; spacing: 3px;
-        if Audio.loaded: Action { width: 69px; label: "Queue"; type-size: 15px; type-weight: root.saved ? 500 : 700;
-            invoked => { Lists.playlists=false; Lists.menu=false; } }
-        Action { width: 90px; label: "Playlists"; type-size: 15px; type-weight: root.saved ? 700 : 500;
+        if Audio.loaded: Action { width: 56px; label: "Queue"; type-size: 13px; type-weight: root.saved || root.eq ? 500 : 700;
+            invoked => { Equalizer.visible=false;Lists.playlists=false; Lists.menu=false; } }
+        Action { width: 68px; label: "Playlists"; type-size: 13px; type-weight: root.saved ? 700 : 500;
             invoked => { Lists.playlists=true; } }
+        if Audio.loaded: Action { width: root.width>395px ? 80px : 38px; type-size: 13px; label: root.width>395px ? "Equalizer" : "EQ"; active: root.eq;
+            invoked => {Lists.playlists=false; Lists.menu=false; Equalizer.visible=true;} }
         Rectangle { horizontal-stretch: 1; }
         if !Audio.compact: Action { width: 76px; label: Audio.left ? "Dock right" : "Dock left";
             type-size: 12px; invoked => { Audio.command("dock",0); } }
@@ -34,7 +39,7 @@ export component AudioPanel inherits Rectangle {
         Action { width: 30px; label: "Close panel"; icon-only: true; glyph: @image-url("icons/down.svg");
             invoked => { Audio.command("queue",0); } }
     }
-    Rectangle { x: root.saved && Audio.loaded ? 84px : 12px; width: root.saved ? 82px : 60px;
+    Rectangle { x: root.eq ? 140px : root.saved && Audio.loaded ? 71px : 12px; width: root.eq ? (root.width>395px ? 74px : 32px) : root.saved ? 60px : 48px;
         y: 45px; height: 3px; border-radius: 2px; background: Theme.accent; }
     if Lists.unsaved: Rectangle {
         y: 1px; height: 44px; background: #481d2b;

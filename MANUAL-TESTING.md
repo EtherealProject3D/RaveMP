@@ -10,3 +10,7 @@ Use copies of representative media. Record the build, monitor scale, device, res
 ## G · Controls
 
 - [ ] **P1 · Device input.** Assign a side button and a key on your keyboard layout, try both across the three viewers and then type in search and playlist fields. Expect only the active viewer to respond, with text editing uninterrupted. Check physical mouse drivers and any non-US layout.
+
+## H · Equalizer and track details
+
+- [ ] **P0 · Listening check.** At low volume, try a familiar recording on speakers and headphones. Compare Flat, Voice, bass boost, bypass, seek, compact mode and the next track. Listen for clicks, clipping and dropouts. Automated checks are muted and cannot establish sound quality.

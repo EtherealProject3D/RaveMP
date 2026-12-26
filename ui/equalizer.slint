@@ -1,0 +1,44 @@
+import { Theme,Action } from "controls.slint";
+import { Select,Switch } from "settings-widgets.slint";
+
+export global Equalizer {
+    in-out property <bool> visible;
+    in property <bool> active;
+    in property <int> preset;
+    in property <[int]> levels;
+    callback change(int,int);
+}
+export component Mixer inherits Rectangle {
+    Select { x: 12px; y: 10px; width: min(172px,parent.width - 151px);
+        items: ["Flat","Bass boost","Voice","Treble","V curve","Custom"]; selected: Equalizer.preset;
+        pick(i)=>{Equalizer.change(-1,i);} }
+    Action { x: parent.width - 134px; y: 10px; width: 64px; height: 31px;
+        label: "Reset"; invoked=>{Equalizer.change(-1,0);} }
+    Switch {x: parent.width - 59px; y: 13px; checked: Equalizer.active;
+        label: "Enable equalizer"; toggle=>{Equalizer.change(-2,0);} }
+    Rectangle {
+        x: 6px; width: parent.width - 12px; y: 66px; height: parent.height - 107px;
+        Rectangle {height: 1px; background: #69768b;}
+        for name[i] in ["29","59","119","237","474","947","1.9k","3.8k","7.5k","15k"]: Rectangle {
+            x: i*self.width; width: parent.width/10;
+            property <int> db: Equalizer.levels[i];
+            Text { y: -21px; height: 14px; text: (db>0 ? "+" : "")+db; color: #b3c5df; font-size: 11px; }
+            Rectangle { width: 3px; border-radius: 2px; background: #687287; }
+            Rectangle { width: 12px; height: 12px; border-radius: 6px;
+                background: touch.has-hover ? white : Equalizer.active ? #00f3ff : #8292ad;
+                y: (12 - db)*parent.height/24 - 6px; }
+            Text { y: parent.height+10px; height: 16px; text: name; color: Theme.ink; font-size: root.width<350px ? 11px : 13px; }
+            touch := TouchArea {
+                y: -6px; height: parent.height+12px; mouse-cursor: ns-resize;
+                accessible-role: slider; accessible-label: name+" Hz"; accessible-value: db;
+                accessible-action-increment => { Equalizer.change(i,db+1); }
+                accessible-action-decrement => { Equalizer.change(i,db - 1); }
+                function adjust(){Equalizer.change(i,round(12 - (self.mouse-y - 6px)/max(1px,self.height - 12px)*24));}
+                pointer-event(e)=>{if e.kind==PointerEventKind.down {self.adjust();}}
+                moved=>{if self.pressed {self.adjust();}}
+                double-clicked=>{Equalizer.change(i,0);}
+                scroll-event(e)=>{Equalizer.change(i,db+(e.delta-y>0px ? 1 : -1));return accept;}
+            }
+        }
+    }
+}

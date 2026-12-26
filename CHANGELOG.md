@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 · H · Equalizer and track details
+
+Added ten-band audio processing before spectrum analysis, saved curves, presets, bypass, album folder art, bitrate and richer current-track rows.
+
 ## 0.7.0 · G · Controls
 
 Added two editable bindings per action with viewer-specific conflict resolution and a staged reset.

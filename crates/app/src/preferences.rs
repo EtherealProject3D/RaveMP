@@ -12,6 +12,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 pub struct Preferences {
     pub bindings: crate::bindings::Map,
     pub behavior: crate::options::Behavior,
+    pub tone: crate::audio::tone::Tone,
     pub audio_left: bool,
     pub panel: i32,
     pub pins: Vec<PathBuf>,
@@ -48,6 +49,7 @@ impl Default for Preferences {
         Self {
             bindings: Default::default(),
             behavior: Default::default(),
+            tone: Default::default(),
             audio_left: false,
             panel: 1,
             pins: shortcuts().into_iter().take(4).collect(),

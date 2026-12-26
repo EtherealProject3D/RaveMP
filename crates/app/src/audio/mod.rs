@@ -6,6 +6,7 @@ mod playlists;
 mod queue;
 #[cfg(test)]
 mod tests;
+pub mod tone;
 mod worker;
 use crate::{
     Audio, Library, MainWindow,
@@ -21,6 +22,7 @@ pub struct Player {
     pub(crate) lists: playlists::Collection,
     queue: Queue,
     worker: Worker,
+    tone: tone::Tone,
     layout: layout::Layout,
 }
 
@@ -29,6 +31,7 @@ impl Player {
         Self {
             lists: Default::default(),
             queue: Queue::default(),
+            tone: Default::default(),
             worker: Worker::new(ui),
             layout: layout::Layout::default(),
         }
@@ -112,6 +115,7 @@ impl Player {
             id,
             Command::Open(path.to_owned(), a.get_volume().into(), a.get_muted()),
         );
+        self.worker.send(id, Command::Tone(self.tone));
         self.worker.send(id, Command::Play(autoplay));
     }
 

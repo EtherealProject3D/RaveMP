@@ -13,6 +13,7 @@ use std::{
 };
 
 pub enum Command {
+    Tone(super::tone::Tone),
     Open(PathBuf, f64, bool),
     Play(bool),
     Seek(f32),
@@ -87,6 +88,7 @@ fn run(weak: slint::Weak<MainWindow>, rx: mpsc::Receiver<(i32, Command)>, wanted
                             Command::Play(on) => {
                                 s.set_playing(on && wanted.load(Ordering::Acquire))?
                             }
+                            Command::Tone(t) => t.apply(&s.eq),
                             Command::Volume(level, mute) => s.volume(level, mute),
                             Command::Seek(fraction) => {
                                 fatal = false;
@@ -145,8 +147,12 @@ fn publish_tags(weak: &slint::Weak<MainWindow>, id: i32, s: &mut Stream) {
         Some(year) if !m.album.is_empty() => format!("{}  ·  {year}", m.album),
         _ => m.album.clone(),
     };
-    let format = m.format.clone();
-    let cover = m.cover.clone();
+    let format = if m.bitrate > 0 {
+        format!("{}   ·   {} kbps", m.format, m.bitrate / 1000)
+    } else {
+        m.format.clone()
+    };
+    let cover = m.cover.clone().or_else(|| m.fallback.clone());
     let _ = weak.upgrade_in_event_loop(move |ui| {
         let a = ui.global::<Audio>();
         if a.get_generation() != id {
@@ -160,9 +166,7 @@ fn publish_tags(weak: &slint::Weak<MainWindow>, id: i32, s: &mut Stream) {
         }
         a.set_album(album.into());
         a.set_details(format.into());
-        if let Some(img) = cover
-            && a.get_cover().size().width == 0
-        {
+        if let Some(img) = cover {
             a.set_cover(slint::Image::from_rgba8(img));
         }
     });
