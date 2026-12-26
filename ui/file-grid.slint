@@ -1,5 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Library } from "library.slint";
+import { Photo } from "photo-state.slint";
 import { TileView } from "tiles.slint";
 
 export component FileGrid inherits Rectangle {
@@ -54,7 +55,7 @@ export component FileGrid inherits Rectangle {
         }
     }
     if Library.files.length == 0: Text {
-        text: Library.busy ? "Reading folder…" : Library.query != "" || Library.filter != 0 ?
+        text: Library.busy ? "Reading folder…" : Library.section==3 && Photo.files-filtered ? "No matching images" : Library.query != "" || Library.filter != 0 ?
             "No matching files" : Library.folders.length > 0 ? "Choose a subfolder on the left" : "No supported files in this folder";
         color: #b4c4da; font-size: 14px; horizontal-alignment: center; vertical-alignment: center;
     }

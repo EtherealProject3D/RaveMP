@@ -1,5 +1,5 @@
 use crate::{
-    Library, MainWindow,
+    Library, MainWindow, Photo,
     browser::{self, Browser, Entry, Listing, Move, title},
     preferences::{self, Preferences, Writer, promote},
     selection::Section,
@@ -23,6 +23,7 @@ fn labels(names: impl Iterator<Item = String>) -> ModelRc<SharedString> {
 }
 
 pub struct Session {
+    pub photos: crate::photos::Viewer,
     pub player: crate::video::Player,
     pub active: Section,
     pub browsers: [Browser; 4],
@@ -56,6 +57,7 @@ impl Session {
             });
         });
         Self {
+            photos: crate::photos::Viewer::new(ui),
             player: crate::video::Player::new(ui),
             active: Section::Home,
             browsers,
@@ -79,6 +81,7 @@ impl Session {
     }
 
     pub fn switch(&mut self, ui: &MainWindow, section: Section) {
+        ui.global::<Photo>().set_menu(false);
         let lib = ui.global::<Library>();
         self.current().offset = lib.get_offset();
         if section != self.active {
@@ -98,6 +101,11 @@ impl Session {
     pub fn show(&mut self, ui: &MainWindow) {
         let lib = ui.global::<Library>();
         let b = &self.browsers[self.active as usize];
+        if self.active == Section::Images {
+            let p = ui.global::<Photo>();
+            p.set_files_filter(b.images.label().into());
+            p.set_files_filtered(!b.images.selected.is_empty());
+        }
         let pc = b.path.as_os_str().is_empty();
         lib.set_at_pc(pc);
         lib.set_folder_pinned(self.prefs.pins.contains(&b.path));

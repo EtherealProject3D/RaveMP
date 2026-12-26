@@ -1,5 +1,5 @@
 use crate::{
-    Library, MainWindow, Video,
+    Library, MainWindow, Photo, Video,
     browser::{self, Listing, Move},
     selection::Section,
     state::{State, places},
@@ -92,6 +92,16 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
         if target.folder.as_os_str().is_empty() {
             s.drives = browser::drives();
         }
+        if target.section == Section::Images {
+            let p = ui.global::<Photo>();
+            p.set_menu(false);
+            if s.browsers[Section::Images as usize].path != target.folder {
+                s.browsers[Section::Images as usize].images = s.prefs.images.get(&target.folder);
+            }
+            if target.file.is_none() {
+                p.set_browsing(true);
+            }
+        }
         let b = &mut s.browsers[target.section as usize];
         b.request = serial;
         b.loading = false;
@@ -107,6 +117,12 @@ pub fn open(ui: &MainWindow, state: State, path: PathBuf, action: Move) {
         if let Some(file) = target.file {
             b.message = format!("{}   ·   Selected", browser::title(&file));
             b.selected = Some(file.clone());
+            if target.section == Section::Images {
+                let session = &mut *s;
+                session
+                    .photos
+                    .open(&ui, &file, &mut session.browsers[Section::Images as usize]);
+            }
             if target.section == Section::Video {
                 let session = &mut *s;
                 session.player.load(

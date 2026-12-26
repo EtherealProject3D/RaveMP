@@ -1,5 +1,5 @@
 use crate::{
-    Library, MainWindow, Video,
+    Library, MainWindow, Photo, Video,
     browser::Move,
     navigation::open,
     selection::Section,
@@ -70,8 +70,10 @@ pub fn bind(ui: &MainWindow) {
     let mut session = Session::new(ui);
     session.show(ui);
     session.dashboard(ui);
+    session.image_options(ui);
     let state = Rc::new(RefCell::new(session));
     crate::video_input::bind(ui, state.clone());
+    crate::photos::bind(ui, state.clone());
     let lib = ui.global::<Library>();
     // Every callback owns only a weak window reference.
     macro_rules! bind {
@@ -117,6 +119,11 @@ pub fn bind(ui: &MainWindow) {
     bind!(lib.on_go, |ui, state, action, index| {
         let dest = state.borrow().destination(&action, index as usize);
         if let Some((path, movement)) = dest {
+            if action == "resume" && state.borrow().photos.current() == Some(path.as_path()) {
+                ui.global::<Photo>().set_browsing(false);
+                state.borrow_mut().switch(&ui, Section::Images);
+                return;
+            }
             // Continue can return to the resident video without reopening it.
             let video = ui.global::<Video>();
             if action == "resume"
@@ -211,7 +218,9 @@ fn inputs(ui: &MainWindow, state: State) {
         let Some(ui) = weak.upgrade() else {
             return EventResult::Propagate;
         };
-        if crate::video_input::handle(&ui, event, modifiers) {
+        if crate::video_input::handle(&ui, event, modifiers)
+            || crate::photos::handle(&ui, event, modifiers)
+        {
             return EventResult::PreventDefault;
         }
         match event {

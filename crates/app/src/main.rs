@@ -4,6 +4,7 @@ mod browser;
 mod chrome;
 mod controller;
 mod navigation;
+mod photos;
 mod preferences;
 #[cfg(feature = "review")]
 mod review;

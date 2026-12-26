@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone B · Video playback.** Open a local video, change speed and inspect individual frames in either direction. Hybrid Home and Files keep the smaller layout from A.1. Images and Audio support browsing and selection. Their dedicated viewers are planned. The images below are design references.
+**Milestone C · Image viewing.** Browse local photos, zoom into details, filter by format and switch between photos and video in the same window. The Audio section supports browsing and selection. Audio playback is planned for Milestone D. The images below are design references.
 
 ## Try the prototype
 
@@ -20,7 +20,29 @@ To build from source, use 64-bit Windows with the Rust MSVC toolchain, Visual St
 
 Choose **Open folder** to fill the browser. Click **Files** to collapse or reopen it. The diagonal arrows maximize the panel within Home or restore the split view. The app remembers the last layout. Use **+** to pin a folder or the pushpin to toggle the current location. Removing a pin leaves the folder intact.
 
-Double-click a file or select it and press Enter. **Continue** returns to the current video paused and reopens other selections from the start. Enable **Recent files** in the gear menu to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video paused and reopens older selections. Enable **Recent files** under the gear menu’s **General** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+
+### Viewing images
+
+Open a JPEG, PNG, WebP, GIF or BMP. Animated files show a still frame. The side arrows move through images in natural filename order. The counter shows your position among matching images. Zoom, pan and temporary rotation reset for each new image. Switching sections preserves your view. RAVE MP leaves your original files untouched.
+
+| Action | Control |
+| --- | --- |
+| Previous or next matching image | Left or Right arrow, mouse back or forward |
+| Fit the whole image or see actual pixels | 0 or 1, or click the Fit / percentage button |
+| Zoom around the pointer | Mouse wheel |
+| Zoom around the center | − or + |
+| Pan within the image | Drag while zoomed in |
+| Rotate left temporarily | R |
+| Show file details | I |
+| Open the format filter | F or Filter beside the counter |
+| Toggle fullscreen | F11 or double-click the picture |
+
+In **Filter**, choose **Include only** or **Exclude**, check one or more formats and review the matching count before clicking **Apply**. JPEG includes both .jpg and .jpeg. Clear a filter with the × beside its name. Opening an excluded image directly shows all formats for that visit.
+
+The folder button opens **Files**. Searching narrows the displayed list. Previous and Next still use all matching images in the opened image’s folder. Click **Back to image** or press Esc to return.
+
+**Options → Image filters** defaults to resetting on folder changes and restart. You can remember a filter per folder or use one across folders. Per-folder mode saves folder paths locally even when recent files are off. Clear saved folder filters there independently of history. See the [Milestone C review](docs/Milestone-C.md) for size limits and performance.
 
 ### Watching video
 
@@ -55,7 +77,7 @@ Imagine opening a photo in a folder full of pictures, video clips and music. **N
 
 | View | What you'll be able to do |
 | --- | --- |
-| **Images** | Zoom, pan and browse by format. Include only JPEGs or exclude PNGs without changing the original files. |
+| **Images** | Customize input bindings and choose a startup folder. |
 | **Video** | Choose subtitle and audio tracks and customize playback defaults. |
 | **Audio** | Build playlists across folders, edit the queue and adjust a ten-band equalizer. Switch between full and compact layouts without interrupting playback. |
 | **Home** | Pin folders, resume media and browse photos, video and audio together. [Hybrid Home](PRODUCT-PLAN.md#hybrid-home) remembers whether Files was collapsed, expanded or maximized. Recent files are optional. |

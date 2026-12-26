@@ -1,0 +1,64 @@
+import { Theme, Action } from "controls.slint";
+import { Photo } from "photo-state.slint";
+import { Library } from "library.slint";
+import { FilterButton } from "photo-filter.slint";
+
+component Tool inherits Action {
+    in property <bool> edge;
+    width: 36px; height: 36px; icon-only: true; glyph-size: 23px;
+    interactive: !Library.blocked && !Photo.menu && !self.quiet;
+    if self.hot: Rectangle {
+        y: -35px; width: tip.preferred-width + 18px; height: 25px;
+        x: root.edge ? root.width - self.width : (root.width - self.width)/2;
+        background: #0a1425fa; border-radius: 5px;
+        tip := Text { text: root.label; color: Theme.ink; font-size: 12px; }
+    }
+}
+
+export component PhotoBar inherits Rectangle {
+    in property <bool> fullscreen;
+    property <bool> slim: self.width < 860px;
+    property <bool> empty: Photo.loading || Photo.frame.width==0;
+    background: fullscreen ? @linear-gradient(180deg,#03081200,#030914ed 32%,#030812fa) : #070d17;
+    if !root.fullscreen: Rectangle { y: 0px; height: 1px; background: #192437; }
+    HorizontalLayout {
+        x: root.slim ? 10px : 17px; height: 36px; spacing: root.slim ? 3px : 9px;
+        width: self.preferred-width;
+        if !root.slim: Rectangle {
+            width: 25px;
+            Image { width: 25px; height: 25px; source: @image-url("icons/images.svg"); colorize: Theme.ink; }
+        }
+        Text { text: Photo.position + " of " + Photo.count; font-size: root.slim ? 13px : 15px;
+            color: Theme.ink; vertical-alignment: center; }
+        Rectangle { width: filter.width; filter := FilterButton { compact: root.slim; } }
+    }
+    HorizontalLayout {
+        width: root.slim ? 212px : 292px; height: 36px;
+        x: (root.width - self.width)/2 + (root.slim ? 33px : 0px);
+        alignment: space-between;
+        Tool { label: "Zoom out  −"; glyph: @image-url("icons/zoom-out.svg"); quiet: root.empty;
+            invoked => {Photo.magnify(-1);} }
+        Action { width: 55px; height: 36px; label: Photo.zoom==0 ? "Fit" : round(Photo.zoom*100) + "%";
+            quiet: root.empty; interactive: !Library.blocked && !root.empty; type-size: 15px;
+            if self.hot: Rectangle {
+                width: 116px; height: 25px; y: -35px; background: #0a1425fa; border-radius: 5px;
+                Text { text: Photo.zoom==0 ? "Actual size  1" : "Fit image  0"; font-size: 12px; color: Theme.ink; }
+            }
+            invoked => { if Photo.zoom==0 {Photo.actual();} else {Photo.fit();} } }
+        Tool { label: "Zoom in  +"; glyph: @image-url("icons/zoom-in.svg"); quiet: root.empty;
+            invoked => {Photo.magnify(1);} }
+        Rectangle { width: 1px; Rectangle { height: 23px; background: Theme.rule; } }
+        Tool { label: "Rotate left  R"; glyph: @image-url("icons/rotate.svg"); quiet: root.empty;
+            invoked => {Photo.rotate();} }
+    }
+    HorizontalLayout {
+        height: 36px; width: root.slim ? 109px : 132px; spacing: root.slim ? 0px : 10px;
+        x: root.width - self.width - (root.slim ? 8px : 15px);
+        Tool { label: "Files"; glyph: @image-url("icons/folder.svg"); invoked => {Photo.command("files",0);} }
+        Tool { label: "File info  I"; glyph: @image-url("icons/info.svg"); quiet: Photo.count==0; active: Photo.info;
+            invoked => {Photo.info = !Photo.info;} }
+        Tool { label: "Fullscreen  F11"; edge:true;
+            glyph: root.fullscreen ? @image-url("icons/shrink.svg") : @image-url("icons/full.svg");
+            invoked => {Photo.command("fullscreen",0);} }
+    }
+}

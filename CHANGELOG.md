@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · Milestone C · Local prototype
+
+- Added a still-image viewer for JPEG, PNG, WebP, GIF and BMP with orientation handling, Fit, actual pixels, cursor-centered zoom, bounded pan, temporary rotation, file info and fullscreen.
+- Added image-only navigation, format counts and include/exclude filters shared with Files. Filter memory can reset, follow the folder or apply globally. Recent-file history remains separate.
+- Added background decoding, a bounded cache for adjacent files and review cases for rapid browsing, pointer controls and settings across launches. See the [C review](docs/Milestone-C.md).
+
 ## 0.2.0 · Milestone B · Local prototype
 
 - Added local GStreamer video playback inside the shared Slint window, with a timeline, volume, speed, video info, fullscreen and video-only navigation.

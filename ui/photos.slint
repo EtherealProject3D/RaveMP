@@ -1,0 +1,79 @@
+import { Theme, Action } from "controls.slint";
+import { Library } from "library.slint";
+import { Photo } from "photo-state.slint";
+import { PhotoBar } from "photo-bar.slint";
+import { PhotoCanvas } from "photo-canvas.slint";
+
+component Arrow inherits Action {
+    in property <int> direction;
+    width: 42px; height: 54px;
+    icon-only: true; glyph-size: 32px;
+    interactive: !Library.blocked && !Photo.menu;
+    label: direction < 0 ? "Previous image" : "Next image";
+    glyph: direction < 0 ? @image-url("icons/left.svg") : @image-url("icons/right.svg");
+    background: self.hot ? #142c4bdb : #02081364;
+    border-radius: 7px;
+    invoked => { Photo.command("next",root.direction); }
+}
+
+export component Photos inherits Rectangle {
+    in property <bool> fullscreen;
+    property <int> activity: Photo.activity;
+    property <int> ticks;
+    property <bool> awake: !root.fullscreen || ticks<4 || Photo.menu || Photo.info ||
+        Photo.count==0 || Photo.notice!="" || canvas.dragging || Library.blocked || Photo.keep-awake;
+    changed activity => { root.ticks=0; }
+    changed fullscreen => { root.ticks=0; }
+    Timer { running: root.fullscreen && root.ticks<4; interval: 500ms;
+        triggered => { root.ticks+=1; } }
+    canvas := PhotoCanvas {
+        y: 0px; height: root.height - (root.fullscreen ? 0px : bar.height);
+        awake: root.awake;
+    }
+    // Keep the last fitted picture until its successor is ready during fast
+    // navigation. Give slower files a loading state without flashing on hits.
+    property <bool> waiting: Photo.loading;
+    property <bool> delayed;
+    changed waiting => {root.delayed=false;}
+    Timer { running: root.waiting && !root.delayed; interval: 120ms; triggered => {root.delayed=true;} }
+    if root.waiting && root.delayed: Rectangle { y: 0px; height: canvas.height; background: #02050a; }
+    if Photo.count == 0 || Photo.notice!="" || (root.waiting && root.delayed): VerticalLayout {
+        height: 110px; width: min(root.width - 134px,510px); y: (canvas.height - self.height)/2;
+        spacing: 8px; alignment: center;
+        Text { text: Photo.count==0 ? "No matching images" : Photo.loading ? "Opening image…" : Photo.title;
+            horizontal-alignment: center; overflow: elide; color: Theme.ink; font-size: 18px; font-weight: 600; }
+        if Photo.notice!="": Text { text: Photo.notice; horizontal-alignment: center; color: #b2c1da; font-size: 14px; }
+        if !Photo.loading: HorizontalLayout {
+            alignment: center; spacing: 10px; height: 34px;
+            if Photo.count==0: Action { label: "Edit filter"; width: 116px; primary: true;
+                invoked => {Photo.command("edit",0);} }
+            if Photo.count==0: Action { label: "Clear filter"; width: 116px; outlined: true;
+                invoked => {Photo.command("clear",0);} }
+            if Photo.notice!="": Action { label: "Open file"; width: 116px; primary: true;
+                invoked => {Library.pick(0);} }
+        }
+    }
+    if Photo.position>1: Arrow { x: 10px; y: (canvas.height - self.height)/2;
+        direction: -1; opacity: root.awake ? 1 : 0; animate opacity {duration: 160ms;} }
+    if Photo.position<Photo.count: Arrow { x: root.width - self.width - 10px; y: (canvas.height - self.height)/2;
+        direction: 1; opacity: root.awake ? 1 : 0; animate opacity {duration: 160ms;} }
+    if Photo.info && !root.waiting: Rectangle {
+        x: 14px; y: 13px; width: min(496px,root.width - 28px); height: 94px;
+        background: #07101ef7; border-color: Theme.rule; border-width: 1px; border-radius: 8px;
+        TouchArea {}
+        Text { x: 14px; y: 12px; width: parent.width - 60px; height: 20px; text: Photo.title;
+            font-size: 15px; color: Theme.ink; font-weight: 600; overflow: elide; }
+        Text { x: 14px; y: 37px; height: 20px; text: (Photo.frame.width>0 ?
+            Photo.frame.width + " × " + Photo.frame.height + "    ·    " : "") + Photo.size-text;
+            color: Theme.accent; font-size: 13px; }
+        Text { x: 14px; y: 62px; width: parent.width - 28px; height: 20px; text: Photo.location;
+            color: #cbdbed; font-size: 13px; overflow: elide; }
+        Action { x: parent.width - 39px; y: 6px; width: 32px; height: 32px;
+            label: "Close info"; glyph: @image-url("icons/close.svg"); icon-only: true;
+            invoked => {Photo.info=false;} }
+    }
+    bar := PhotoBar {
+        height: 56px; y: parent.height - self.height; fullscreen: root.fullscreen;
+        opacity: root.awake ? 1 : 0; animate opacity { duration: 160ms; }
+    }
+}

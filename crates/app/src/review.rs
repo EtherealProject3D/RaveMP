@@ -1,3 +1,4 @@
+mod photos;
 use crate::{Library, MainWindow, Video};
 use slint::{ComponentHandle, RenderingState};
 use std::{
@@ -20,11 +21,13 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
     let count = std::rc::Rc::new(std::cell::Cell::new(0));
     let drawn = count.clone();
     let mut last = None;
+    let mut photos = photos::Measurements::new(start);
     ui.window().set_rendering_notifier(move |state, api| {
         if matches!(state, RenderingState::AfterRendering)
             && let Some(ui) = weak.upgrade()
         {
             let video = ui.global::<Video>();
+            photos.rendered(&ui);
             let pos = video.get_fraction();
             if video.get_frame().size().width > 0 && !video.get_ended() && last != Some(pos) {
                 last = Some(pos);
@@ -91,7 +94,9 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             lib.invoke_resize_panel(1);
         });
     }
-    let delay = if tag.starts_with("video") {
+    let delay = if tag.starts_with("photo") {
+        photos::prepare(ui, &tag)
+    } else if tag.starts_with("video") {
         let case = tag.clone();
         let weak = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(900), move || {
@@ -115,6 +120,9 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
         let ui = weak.unwrap();
         let lib = ui.global::<Library>();
         let v = ui.global::<Video>();
+        if tag.starts_with("photo") {
+            photos::report(&ui, &dir.join(format!("{tag}.photo")));
+        }
         fs::write(
             dir.join(format!("{tag}.state")),
             format!(

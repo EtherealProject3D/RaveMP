@@ -1,0 +1,71 @@
+import { Library } from "library.slint";
+import { Photo } from "photo-state.slint";
+
+export component PhotoCanvas inherits Rectangle {
+    in property <bool> awake;
+    out property <bool> dragging: touch.pressed;
+    clip: true;
+    background: #02050a;
+    property <bool> sideways: mod(Photo.turns,2)==1;
+    property <length> natural-w: max(1,sideways ? Photo.frame.height : Photo.frame.width) * 1phx;
+    property <length> natural-h: max(1,sideways ? Photo.frame.width : Photo.frame.height) * 1phx;
+    property <float> fit-scale: min(1,self.width / natural-w,self.height / natural-h);
+    property <float> factor: Photo.zoom==0 ? fit-scale : Photo.zoom;
+    property <length> limit-x: max(0px,(natural-w * factor - self.width)/2);
+    property <length> limit-y: max(0px,(natural-h * factor - self.height)/2);
+    property <length> offset-x: clamp(Photo.pan-x,-limit-x,limit-x);
+    property <length> offset-y: clamp(Photo.pan-y,-limit-y,limit-y);
+    property <length> origin-x;
+    property <length> origin-y;
+    property <int> step-request: Photo.step-request;
+    changed step-request => {
+        if root.step-request != 0 {
+            root.zoom-at(root.step-request,0px,0px);
+            Photo.step-request=0;
+        }
+    }
+    function zoom-at(direction: int, dx:length, dy:length) {
+        if Photo.loading || Photo.frame.width==0 || root.factor<=0 {return;}
+        let next = clamp(root.factor * (direction>0 ? 1.25 : 0.8),min(0.05,root.fit-scale),16);
+        let ratio = next / root.factor;
+        let target-x = dx + (root.offset-x - dx)*ratio;
+        let target-y = dy + (root.offset-y - dy)*ratio;
+        Photo.zoom=next;
+        Photo.pan-x=clamp(target-x,-root.limit-x,root.limit-x);
+        Photo.pan-y=clamp(target-y,-root.limit-y,root.limit-y);
+    }
+    if Photo.frame.width > 0: Image {
+        source: Photo.frame;
+        width: Photo.frame.width * 1phx * root.factor;
+        height: Photo.frame.height * 1phx * root.factor;
+        x: (root.width - self.width)/2 + root.offset-x;
+        y: (root.height - self.height)/2 + root.offset-y;
+        transform-rotation: -90deg * Photo.turns;
+        accessible-label: Photo.title;
+    }
+    touch := TouchArea {
+        enabled: !Library.blocked && !Photo.menu && !Photo.loading && Photo.frame.width>0;
+        mouse-cursor: !root.awake ? MouseCursor.none : root.limit-x>0px || root.limit-y>0px ?
+            (self.pressed ? MouseCursor.grabbing : MouseCursor.grab) : MouseCursor.default;
+        pointer-event(e) => {
+            if e.kind==PointerEventKind.down {
+                root.origin-x=root.offset-x;
+                root.origin-y=root.offset-y;
+            }
+        }
+        moved => {
+            if self.pressed {
+                Photo.pan-x=clamp(root.origin-x + self.mouse-x - self.pressed-x,-root.limit-x,root.limit-x);
+                Photo.pan-y=clamp(root.origin-y + self.mouse-y - self.pressed-y,-root.limit-y,root.limit-y);
+            }
+        }
+        scroll-event(e) => {
+            if e.delta-y != 0px {
+                Photo.wake();
+                root.zoom-at(e.delta-y>0px ? 1 : -1,self.mouse-x - self.width/2,self.mouse-y - self.height/2);
+            }
+            return accept;
+        }
+        double-clicked => {Photo.command("fullscreen",0);}
+    }
+}

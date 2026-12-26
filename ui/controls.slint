@@ -65,7 +65,7 @@ export component Action inherits Rectangle {
             text: root.label;
             font-size: root.type-size;
             font-weight: root.type-weight;
-            color: root.active ? Theme.accent : Theme.ink;
+            color: root.quiet ? #71829e : root.active ? Theme.accent : Theme.ink;
             vertical-alignment: center;
             accessible-role: none;
         }

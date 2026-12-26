@@ -3,6 +3,8 @@ import { Library } from "library.slint";
 import { Places } from "places.slint";
 import { FileGrid } from "file-grid.slint";
 import { Video } from "video-state.slint";
+import { Photo } from "photo-state.slint";
+import { FilterButton } from "photo-filter.slint";
 
 component Tool inherits Action {
     width: 29px; height: 29px; icon-only: true;
@@ -98,7 +100,17 @@ export component Files inherits Rectangle {
             width: 139px; height: 29px; interactive: !Library.blocked;
             invoked => {Video.command("files",0);}
         }
-        if !root.home: Action { label: "Open file"; glyph: @image-url("icons/file.svg");
+        if Library.section==3 && Photo.loaded: Action {
+            label: "Back to image"; glyph: @image-url("icons/images.svg");
+            width: root.slim ? 35px : 139px; icon-only: root.slim; height: 29px;
+            interactive: !Library.blocked; invoked => {Photo.command("files",0);}
+        }
+        if Library.section==3 && !Library.at-pc: FilterButton { files: true; compact: root.slim; }
+        if Library.section==3 && Library.selected>=0 && !Library.at-pc: Action {
+            label: "Open"; width: 68px; height: 29px; primary: true; interactive: !Library.blocked;
+            invoked => {Library.go("file",Library.selected);}
+        }
+        if !root.home && (Library.section!=3 || Library.selected<0 || Library.at-pc): Action { label: "Open file"; glyph: @image-url("icons/file.svg");
             width: 112px; height: 29px; primary: true;
             interactive: !Library.blocked; invoked => {Library.pick(0);} }
         Rectangle {horizontal-stretch: 1;}

@@ -86,6 +86,7 @@ pub struct Browser {
     pub forward: Vec<PathBuf>,
     pub query: String,
     pub filter: Section,
+    pub images: crate::photos::filter::Filter,
     pub selected: Option<PathBuf>,
     pub offset: f32,
     pub view: i32,
@@ -139,6 +140,7 @@ impl Browser {
             .iter()
             .filter(|f| {
                 (f.kind == Section::Home || self.filter == Section::Home || self.filter == f.kind)
+                    && (f.kind != Section::Images || self.images.allows(&f.path))
                     && (q.is_empty() || f.name.to_lowercase().contains(&q))
             })
             .cloned()

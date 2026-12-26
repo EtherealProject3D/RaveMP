@@ -1,0 +1,53 @@
+export struct FormatRow {
+    title: string,
+    checked: bool,
+    count: int,
+}
+
+export global Photo {
+    in property <bool> loaded;
+    in property <bool> browsing;
+    in property <int> generation;
+    in property <int> count;
+    in property <int> position;
+    in property <image> frame;
+    in property <bool> loading;
+    in property <bool> cached;
+    in property <string> notice;
+    in property <string> title;
+    in property <string> size-text;
+    in property <string> location;
+
+    in-out property <bool> info;
+    in-out property <bool> menu;
+    in property <string> filter-label;
+    in property <bool> filtered;
+    in property <string> files-filter;
+    in property <bool> files-filtered;
+    in property <[FormatRow]> rows;
+    in property <bool> exclude;
+    in property <int> matching;
+    in property <int> persistence;
+    in property <int> remembered;
+
+    in-out property <float> zoom;
+    in-out property <int> turns;
+    in-out property <length> pan-x;
+    in-out property <length> pan-y;
+    in-out property <int> activity;
+    in property <bool> keep-awake;
+    in-out property <int> step-request;
+    callback command(string, int);
+    callback reset();
+    callback fit();
+    callback actual();
+    callback rotate();
+    callback wake();
+    callback magnify(int);
+    wake => { activity += 1; }
+    fit => { zoom=0; pan-x=0px; pan-y=0px; }
+    actual => { zoom=1; pan-x=0px; pan-y=0px; }
+    rotate => { turns=mod(turns+1,4); fit(); }
+    reset => { turns=0; fit(); wake(); }
+    magnify(direction) => {step-request=direction;}
+}

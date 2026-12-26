@@ -9,7 +9,7 @@ description = "RAVE MP Windows media viewer"
 publish = false
 
 [features]
-review = ["dep:image", "slint/unstable-wgpu-30"]
+review = ["slint/unstable-wgpu-30"]
 
 [dependencies]
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
@@ -19,7 +19,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 natord = "1"
 futures-channel = "0.3"
-image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-18", "unstable-winit-030", "renderer-skia", "accessibility"] }
 rfd = { version = "0.17", default-features = false }
 

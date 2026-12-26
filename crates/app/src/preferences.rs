@@ -15,6 +15,7 @@ pub struct Preferences {
     pub views: [i32; 4],
     pub recent_enabled: bool,
     pub recent: Vec<PathBuf>,
+    pub images: crate::photos::filter::Preferences,
 }
 
 pub fn shortcuts() -> Vec<PathBuf> {
@@ -47,6 +48,7 @@ impl Default for Preferences {
             views: [0, 1, 2, 0],
             recent_enabled: false,
             recent: vec![],
+            images: Default::default(),
         }
     }
 }
@@ -70,6 +72,7 @@ impl Preferences {
             *view = (*view).clamp(0, 2);
         }
         prefs.recent.truncate(30);
+        prefs.images.mode = prefs.images.mode.clamp(0, 2);
         prefs
     }
 
@@ -85,7 +88,10 @@ impl Preferences {
 
 pub fn location() -> PathBuf {
     #[cfg(feature = "review")]
-    if std::env::var_os("RAVE_REVIEW").is_some() {
+    if let Some(tag) = std::env::var_os("RAVE_REVIEW") {
+        if tag.to_string_lossy().starts_with("photoPrefs") {
+            return PathBuf::from("target/review/photo-settings.json");
+        }
         return PathBuf::from("target/review/settings.json");
     }
     std::env::var_os("LOCALAPPDATA")
