@@ -1,6 +1,6 @@
 # RAVE MP · First release
 
-**Status** — [Milestone E is ready for local review](docs/Milestone-E.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are planned starting values.
+**Status** — [Milestones F through K are in local verification](docs/Milestones-F-K.md). The name, B — Motion branding, [shared navigation](#proposed-experience), [audio Files layout](#playlist-placement-and-audio-files), [compact player with the panel closed](#compact-audio-player) and [full player with Playlists open](#full-and-compact-audio) are approved. The defaults below are design targets. See the [viewer guide](README.md) for implemented behavior and [acceptance checklist](MANUAL-TESTING.md) for outstanding checks.
 
 ## Confirmed requirements
 

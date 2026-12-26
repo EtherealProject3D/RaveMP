@@ -85,6 +85,9 @@ fn prepare(ui: &MainWindow, case: &str) -> u64 {
         eq.invoke_change(-2, 0);
         assert!(!eq.get_active());
         eq.invoke_change(0, 6);
+        eq.invoke_change(-1, 0);
+        eq.invoke_change(-1, 5);
+        assert_eq!(eq.get_levels().row_data(0), Some(6));
         assert!(eq.get_active());
         let generation = a.get_generation();
         if case.contains("Mini") {

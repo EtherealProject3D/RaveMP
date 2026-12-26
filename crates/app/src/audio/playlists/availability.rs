@@ -85,7 +85,11 @@ pub(super) fn play(ui: &MainWindow, state: State, append: bool, from: Option<usi
         }
         let index = q.cursor;
         s.audio.refresh(&ui);
+        let mini = !a.get_loaded() && s.prefs.behavior.compact();
         s.track(&ui, index, !append);
+        if mini && !a.get_compact() {
+            s.audio.compact(&ui);
+        }
         if append {
             ui.global::<Lists>().set_playlists(false);
         }

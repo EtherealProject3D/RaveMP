@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**Milestone E · Saved playlists.** Create playlists across folders, switch between full and compact Audio, and play or edit a copy of a saved list in the queue. The images below are design references.
+**RAVE MP 0.11.0 · Windows x64 preview.** [Install or run portable](#k--windows-packages) · [Build and verification notes](docs/Milestones-F-K.md) · [Manual checks](MANUAL-TESTING.md). The images below are design references.
 
 ## Try the prototype
 
@@ -20,7 +20,7 @@ To build from source, use 64-bit Windows with the Rust MSVC toolchain, Visual St
 
 Choose **Open folder** to fill the browser. Click **Files** to collapse or reopen it. The diagonal arrows maximize the panel within Home or restore the split view. The app remembers the last layout. Use **+** to pin a folder or the pushpin to toggle the current location. Removing a pin leaves the folder intact.
 
-Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video or audio track paused and reopens older selections. Enable **Recent files** under the gear menu’s **General** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
+Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video or audio track paused and reopens older selections. Enable **Recent files** under the gear menu’s **Files & Home** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
 
 ### F · Options
 
@@ -32,7 +32,7 @@ In Options → Controls, choose a slot, press a key combination or choose a mous
 
 ### H · Equalizer and track details
 
-Open the queue and select EQ or Equalizer in either layout. Drag a slider or use its wheel to adjust a band, double-click to zero one, or reset all bands. The switch bypasses the saved curve. Presets use the GStreamer band centers, rounded in the display. Embedded artwork takes priority over local cover.jpg, folder.jpg and cover.png. Inactive rows use filenames to avoid scanning every track.
+Open the queue and select EQ or Equalizer in either layout. Drag a slider or use its wheel to adjust a band, double-click to zero one, or reset all bands. The switch bypasses the saved curve. Choose Custom to recall the last manual adjustment after trying presets. Presets use the GStreamer band centers, rounded in the display. Embedded artwork takes priority over local cover.jpg, folder.jpg and cover.png. Inactive rows use filenames to avoid scanning every track.
 
 ### I · Video tracks and image formats
 
@@ -41,6 +41,10 @@ Press I in Video to choose available audio or subtitle tracks. A matching UTF-8 
 ### J · Window and display
 
 Hover an icon for its label. RAVE MP saves normal window size and position independently of compact audio and fullscreen. Reopening after a monitor is disconnected brings the viewer back to an available display.
+
+### K · Windows packages
+
+Run the MSI to install for your account. Select the desktop shortcut and Explorer integration independently. Windows still decides the default application. Use Settings → Apps → Installed apps to uninstall. Your playlists and preferences stay in %LOCALAPPDATA%\RAVE MP. For portable use, extract the whole ZIP to a writable folder, keep portable.txt in place and open bin\RAVE MP.exe. The portable app keeps settings and playlists in Data and stores absolute paths to media. The GStreamer plugin cache may still use your Windows profile.
 
 ### Playing audio
 
@@ -76,7 +80,7 @@ Lists are stored on this PC in `%LOCALAPPDATA%\RAVE MP\playlists.json`. This inc
 
 ### Viewing images
 
-Open a JPEG, PNG, WebP, GIF or BMP. Animated files show a still frame. The side arrows move through images in natural filename order. The counter shows your position among matching images. Zoom, pan and temporary rotation reset for each new image. Switching sections preserves your view. RAVE MP leaves your original files untouched.
+Open JPEG, PNG, WebP, GIF, BMP, ICO, TGA or Netpbm images. GIF animation pauses when you leave Images. The side arrows move through images in natural filename order. The counter shows your position among matching images. Zoom, pan and temporary rotation reset for each new image. Switching sections preserves your view. RAVE MP leaves your original files untouched.
 
 | Action | Control |
 | --- | --- |
@@ -94,7 +98,7 @@ In **Filter**, choose **Include only** or **Exclude**, check one or more formats
 
 The folder button opens **Files**. Searching narrows the displayed list. Previous and Next still use all matching images in the opened image’s folder. Click **Back to image** or press Esc to return.
 
-**Options → Image filters** defaults to resetting on folder changes and restart. You can remember a filter per folder or use one across folders. Per-folder mode saves folder paths locally even when recent files are off. Clear saved folder filters there independently of history. See the [Milestone C review](docs/Milestone-C.md) for size limits and performance.
+**Options → Behavior → Remember image filters** defaults to resetting on folder changes and restart. You can remember a filter per folder or use one across folders. Per-folder mode saves folder paths locally even when recent files are off. Clear saved folder filters there independently of history. See the [Milestone C review](docs/Milestone-C.md) for size limits and performance.
 
 ### Watching video
 
@@ -125,20 +129,20 @@ Imagine opening a photo in a folder full of pictures, video clips and music. **N
 
 ![RAVE MP interface concepts for Home, Audio, Video and Images](Branding/Interface-Mockups/B-Motion-Shared-Navigation.png)
 
-## Planned features
+## Viewer features
 
-| View | What you'll be able to do |
+| View | What you can do |
 | --- | --- |
 | **Images** | Customize input bindings and choose a startup folder. |
 | **Video** | Choose subtitle and audio tracks and customize playback defaults. |
 | **Audio** | Build playlists across folders, edit the queue and adjust a ten-band equalizer. Switch between full and compact layouts without interrupting playback. |
 | **Home** | Pin folders, resume media and browse photos, video and audio together. [Hybrid Home](PRODUCT-PLAN.md#hybrid-home) remembers whether Files was collapsed, expanded or maximized. Recent files are optional. |
 
-Each viewer will have a [Files panel](Branding/Interface-Mockups/Screens/B-Motion-Files-Views.png) that shows just the relevant media. Choose a home folder or reopen the last folder, and remember List, Details or Thumbnails separately for each viewer. Assign up to two keyboard or mouse shortcuts to each action.
+Each viewer has a [Files panel](Branding/Interface-Mockups/Screens/B-Motion-Files-Views.png) that shows just the relevant media. Choose a home folder or reopen the last folder, and remember List, Details or Thumbnails separately for each viewer. Assign up to two keyboard or mouse shortcuts to each configurable action.
 
 ## Audio design references
 
-The player supports a temporary queue, saved playlists and side-by-side browsing. The equalizer remains planned.
+The player supports a temporary queue, saved playlists and side-by-side browsing. The same ten-band equalizer serves both layouts.
 
 ![Full audio layout with the Night Drive playlist on the left and Files on the right](Branding/Interface-Mockups/Screens/B-Motion-Audio-Files-Left-Playlist.png)
 

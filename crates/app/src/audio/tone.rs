@@ -9,6 +9,8 @@ use std::rc::Rc;
 pub struct Tone {
     enabled: bool,
     gains: [i32; 10],
+    #[serde(default)]
+    custom: [i32; 10],
 }
 const PRESETS: [[i32; 10]; 5] = [
     [0; 10],
@@ -41,6 +43,7 @@ pub fn bind(ui: &MainWindow, state: State) {
     let mut s = state.borrow_mut();
     let mut initial = s.prefs.tone;
     initial.gains = initial.gains.map(|v| v.clamp(-12, 12));
+    initial.custom = initial.custom.map(|v| v.clamp(-12, 12));
     initial.show(ui);
     s.audio.tone = initial;
     drop(s);
@@ -50,13 +53,17 @@ pub fn bind(ui: &MainWindow, state: State) {
         let mut tone = s.audio.tone;
         match band {
             -2 => tone.enabled = !tone.enabled,
-            -1 if value == 5 => return,
+            -1 if value == 5 => {
+                tone.gains = tone.custom;
+                tone.enabled = true;
+            }
             -1 => {
                 tone.gains = PRESETS[value.clamp(0, 4) as usize];
                 tone.enabled = true;
             }
             0..=9 => {
                 tone.gains[band as usize] = value.clamp(-12, 12);
+                tone.custom = tone.gains;
                 tone.enabled = true;
             }
             _ => return,
@@ -98,6 +105,7 @@ fn gains_and_bypass() {
     let mut t = Tone {
         enabled: true,
         gains: PRESETS[4],
+        ..Default::default()
     };
     t.apply(&eq);
     for (i, v) in t.gains.iter().enumerate() {

@@ -82,6 +82,8 @@ impl Preferences {
             *view = (*view).clamp(0, 2);
         }
         prefs.recent.truncate(30);
+        prefs.behavior.layout = prefs.behavior.layout.clamp(0, 2);
+        prefs.behavior.neighbor = prefs.behavior.neighbor.clamp(0, 2);
         prefs.images.mode = prefs.images.mode.clamp(0, 2);
         prefs
     }
@@ -109,6 +111,12 @@ pub fn location() -> PathBuf {
             return PathBuf::from("target/review/photo-settings.json");
         }
         return PathBuf::from("target/review/settings.json");
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(root) = exe.parent().and_then(Path::parent)
+        && root.join("portable.txt").is_file()
+    {
+        return root.join("Data").join("settings.json");
     }
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)

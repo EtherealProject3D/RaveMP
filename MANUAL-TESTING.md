@@ -23,3 +23,8 @@ Use copies of representative media. Record the build, monitor scale, device, res
 
 - [ ] **P1 · Windows scaling and input.** Move the window between physical displays at 100%, 125%, 150% and 200%. Try snapping, maximizing, fullscreen, compact mode, then disconnect one display and relaunch. Expect sharp labels, reachable controls and a visible window. Slint scale overrides do not simulate Windows monitor changes, Snap Layouts or HDR.
 - [ ] **P1 · Long session.** Play a feature-length 4K file on the target GPU, sleep and wake the PC, then switch audio outputs. Check sync, memory growth and recovery. The short local fixtures cannot verify a full film or device changes.
+
+## K · Windows packages
+
+- [ ] **P0 · Clean Windows account.** Use a clean Windows x64 machine without Rust or GStreamer. Verify the installer feature choices, the installed shortcut, Explorer’s Open With and classic context menu on a photo, video and song. Confirm existing defaults are unchanged. Run the portable ZIP from a writable removable drive. Verify playback, preferences and playlists after restart, then uninstall the MSI. Expect only the installed app and its registrations to disappear. This machine already has developer tools and previous RAVE MP registrations.
+- [ ] **P1 · Installer UI and accessibility.** Check keyboard navigation and Narrator labels in setup and Options, as well as pointer targets on a touchscreen. The automated installation uses silent mode. Check Windows trust prompts for the unsigned build.

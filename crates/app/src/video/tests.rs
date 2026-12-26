@@ -139,3 +139,15 @@ fn playback_benchmark() {
         assert!(player.running);
     }
 }
+
+#[test]
+#[ignore = "requires the format fixtures"]
+fn sidecar_and_software_decoder() {
+    let p = Playback::open(fixture("../format-check/sidecar.mp4"), 0., true, true).unwrap();
+    assert!(p.pipeline.play.property::<i32>("n-text") >= 1);
+    let decoder = p.pipeline.decoder();
+    assert!(
+        !decoder.starts_with("d3d") && !decoder.starts_with("nv") && decoder != "unknown",
+        "{decoder}"
+    );
+}

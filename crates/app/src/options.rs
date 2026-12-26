@@ -126,6 +126,11 @@ fn apply(ui: &MainWindow, s: &mut Session) {
     }
     for (i, r) in (1..4).zip(rows.iter()) {
         s.prefs.behavior.homes[i] = r.path.trim().into();
+        if !r.last {
+            s.prefs.behavior.last[i].clear();
+        } else if s.started[i] && !s.browsers[i].loading {
+            s.prefs.behavior.last[i] = s.browsers[i].path.clone();
+        }
         s.prefs.behavior.resume[i] = r.last;
         s.prefs.views[i] = r.view;
         if s.browsers[i].view != r.view {

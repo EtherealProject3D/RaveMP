@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 · K · Windows packages
+
+Prepared unsigned per-user Windows Installer and portable x64 packages. Added an inventory of Rust dependencies and bundled GStreamer notices. Preserved the last custom EQ curve and captured the current folder when enabling last-folder startup.
+
 ## 0.10.0 · J · Window and display
 
 Added delayed icon labels and persisted normal window geometry, with a fallback for disconnected monitors. Added a sustained playback check.

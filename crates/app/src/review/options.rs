@@ -6,6 +6,33 @@ pub fn run(ui: &MainWindow, tag: &str) {
     let o = ui.global::<Settings>();
     o.invoke_command("open".into(), 0);
     match tag {
+        "settingsRuntime" => {
+            let weak = ui.as_weak();
+            Timer::single_shot(Duration::from_millis(930), move || {
+                let ui = weak.unwrap();
+                let o = ui.global::<Settings>();
+                let k = ui.global::<crate::Keys>();
+                let p = ui.global::<crate::Photo>();
+                let n = k
+                    .get_rows()
+                    .iter()
+                    .position(|r| r.view == 3 && r.name == "File info")
+                    .unwrap();
+                k.set_capture(n as i32 * 2 + 1);
+                k.invoke_assign("Right click".into(), false);
+                let folders = o.get_folders();
+                let mut images = folders.row_data(2).unwrap();
+                images.last = true;
+                folders.set_row_data(2, images);
+                o.invoke_command("apply".into(), 0);
+                assert!(p.get_loaded());
+                let old = p.get_info();
+                k.invoke_surface("Right click".into());
+                assert_ne!(p.get_info(), old);
+                k.invoke_surface("Right click".into());
+                assert_eq!(p.get_info(), old);
+            });
+        }
         "settingsSave" => {
             let rows = o.get_folders();
             let mut row = rows.row_data(1).unwrap();
@@ -17,6 +44,8 @@ pub fn run(ui: &MainWindow, tag: &str) {
             row.view = 1;
             row.last = false;
             rows.set_row_data(1, row);
+            o.set_page(3);
+            o.invoke_command("reset".into(), 0);
             let k = ui.global::<crate::Keys>();
             k.set_capture(0);
             k.invoke_assign("Right".into(), false);
@@ -53,7 +82,7 @@ pub fn run(ui: &MainWindow, tag: &str) {
                 assert!(!ui.global::<crate::Video>().get_loaded());
             });
         }
-        "settingsControls" => o.set_page(3),
+        t if t.starts_with("settingsControls") => o.set_page(3),
         "settingsBehavior" => o.set_page(2),
         _ => {}
     }
