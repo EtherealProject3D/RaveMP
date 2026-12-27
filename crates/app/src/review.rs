@@ -53,6 +53,12 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             );
         }
     })?;
+    if tag.starts_with("live") {
+        dropdowns::live(ui, &tag.clone(), move |ui| {
+            capture(ui, 250, dir, tag, count)
+        });
+        return Ok(());
+    }
     if matches!(
         tag.as_str(),
         "settingsDropdowns" | "videoDropdowns" | "settingsScale"

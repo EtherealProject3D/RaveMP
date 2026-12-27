@@ -20,6 +20,14 @@
 - Make image filter persistence, video navigation behavior, video arrow keys, frame-step repeat and folder boundaries configurable.
 - Keep original files intact. Leave library management for later.
 
+## 0.11.2 · Windows File Explorer icons
+
+**C · Motion** is the approved default for media files associated with RAVE MP. Its angled shape and two trailing bars echo the app icon. Keep **A · Documents**, **B · Glass tiles** and **D · Outline** available as alternative styles in Options. Changing the style should preserve the user's Windows default apps.
+
+The mockups pair a green landscape with images, a blue play symbol with video, a violet waveform with audio and an amber list with playlists. Each category has a distinct symbol so users can tell files apart by shape as well as color.
+
+**Options → General → File icon style** shows a preview of each style across all four categories. Apply saves one style across categories. Restore defaults selects Motion. Show the file extension on large icons and omit it from the artwork at small sizes for legibility.
+
 ## Hybrid Home
 
 **[C · Hybrid](Branding/Interface-Mockups/Home-Compact/C-Hybrid.png)** is the approved design. Use the space beneath the shared header for pinned folders, Continue, Open file, Open folder and a mixed-media browser. This gives Home a purpose even when recent history is disabled. The earlier centered-logo Home remains a record of Milestone A.

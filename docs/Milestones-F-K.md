@@ -1,10 +1,24 @@
-# RAVE MP 0.11.1 · Windows x64 preview
+# RAVE MP 0.11.2 · Windows x64
 
-**First Windows preview.** The MSI and portable ZIP are unsigned. See [manual testing](../MANUAL-TESTING.md) for the outstanding listening and clean-machine checks, and [source archives and notices](../SOURCES.md) for the packaged dependencies. Builds and tests ran locally.
+## 0.11.2 · Live scaling and file icons
+
+Apply dispatches scale and logical resize events to the existing Slint window. Normal windows retain logical dimensions within the monitor bounds. Maximized and fullscreen surfaces keep their physical dimensions. Automatic uses the native window scale again. The winit filter ignores monitor scale changes for a fixed override. Read native inner dimensions when recording bounds because the event filter runs before Slint updates its cache.
+
+The resource compiler in `crates/app/file_icons` renders ten sizes from 16 through 256 pixels with resvg and the build machine's Segoe UI Bold. Each style and extension gets its own icon group in the executable. Small sizes omit extension text. The same artwork supplies General previews and Files symbols. The shared format catalog generates the MSI manifest.
+
+The optional Explorer feature registers per-user RaveMP ProgIDs and capabilities. The settings worker checks the executable path and existing open commands before updating the corresponding DefaultIcon values and notifying Explorer. Portable and review builds skip registry writes. An MSI upgrade can reset the registered style, so the worker reconciles it on startup. RAVE MP leaves Windows UserChoice untouched.
+
+Explicitly opening a UTF-8 M3U or M3U8 resolves local tracks on the navigation worker and sends them to the existing audio queue. Playlist files stay out of automatic folder queues.
+
+Run the review cases `live100`, `live110`, `live125`, `liveReload`, `live150`, `live175`, `live200` and `liveAuto` in order with the image fixture and no SLINT_SCALE_FACTOR override. They share a separate test profile. For `audioPlaylistScale`, open a UTF-8 M3U8 containing the audio fixtures 01.flac, 05.wav and 01.flac in that order. The packaging script reads the compiled MSI and exercises Windows icon extraction for every style, size and extension without installing. The earlier results below describe previous builds.
+
+## 0.11.1 · First published build
+
+The MSI and portable ZIP are unsigned. See [manual testing](../MANUAL-TESTING.md) for the outstanding listening and clean-machine checks, and [source archives and notices](../SOURCES.md) for the first release's packaged dependencies. Builds and tests ran locally.
 
 ## 0.11.1 · Preferences and updates
 
-Read the profile before initializing Slint. Automatic leaves monitor scaling to Windows. A fixed value sets the process scale before Slint caches it. Reopening the player applies the new size to input, rendering, window geometry and compact mode together. Old profiles default to Automatic. The settings writer reports failure and recovery to Options.
+Version 0.11.1 read the profile before initializing Slint and required reopening the player to apply a fixed scale. Old profiles default to Automatic. The settings writer reports failure and recovery to Options.
 
 The desktop shortcut for two registered 0.11.0 packages could still target the original binary. MSI upgrades now remove related products of the same or an older version inside the install transaction. Keep the UpgradeCode stable and increment the package version for each public release.
 

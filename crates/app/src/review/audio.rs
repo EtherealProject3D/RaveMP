@@ -21,7 +21,35 @@ pub(super) fn start(
 ) {
     ui.global::<Audio>().set_muted(true);
     wait_for_track(ui, case == "audioMixed", Instant::now(), move |ui| {
-        if case == "audioDropdowns" {
+        if case == "audioPlaylistScale" {
+            let a = ui.global::<Audio>();
+            let generation = a.get_generation();
+            let position = a.get_position();
+            let tracks = a.get_tracks();
+            assert_eq!(tracks.row_count(), 3);
+            assert_eq!(tracks.row_data(0).unwrap(), "01.flac");
+            assert_eq!(tracks.row_data(1).unwrap(), "05.wav");
+            assert_eq!(tracks.row_data(2).unwrap(), "01.flac");
+            let settings = ui.global::<crate::Settings>();
+            settings.invoke_command("open".into(), 0);
+            settings.set_page(0);
+            settings.set_scale_index(4);
+            settings.invoke_command("apply".into(), 0);
+            after(ui, 650, move |ui| {
+                assert_eq!(ui.window().scale_factor(), 1.5);
+                let a = ui.global::<Audio>();
+                assert!(a.get_position() > position && a.get_playing());
+                assert_eq!(a.get_generation(), generation);
+                a.invoke_command("compact".into(), 0.);
+                after(&ui, 400, move |ui| {
+                    let a = ui.global::<Audio>();
+                    assert_eq!(a.get_generation(), generation);
+                    assert!(a.get_compact() && a.get_playing());
+                    assert_eq!(ui.window().size().width, 720);
+                    capture(&ui, 150);
+                });
+            });
+        } else if case == "audioDropdowns" {
             super::dropdowns::audio(ui, move |ui| capture(ui, 150));
         } else {
             capture(ui, prepare(ui, &case));

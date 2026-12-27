@@ -1,0 +1,51 @@
+import { Settings } from "settings.slint";
+import { Theme, Action } from "controls.slint";
+import { Select, Switch, Label } from "settings-widgets.slint";
+import { FileIcons } from "file-icons.slint";
+
+export component General inherits Rectangle {
+    in property <bool> narrow;
+    Label { x: 0px; y: 0px; height: 31px; text: "Interface scale"; }
+    Select { x: 238px; y: 0px; width: 210px;
+        items: ["Automatic (Windows)", "100%", "110%", "125%", "150%", "175%", "200%"];
+        selected: Settings.scale-index; pick(n) => { Settings.scale-index=n; } }
+    Label { x: 0px; y: 37px; font-size: 13px; text: "Apply changes the scale immediately. Automatic follows Windows."; color: #a8bdd8; }
+    Rectangle { y: 69px; height: 1px; background: Theme.rule; }
+    Label { x: 0px; y: 82px; text: "File icon style"; font-weight: 600; }
+    for name[i] in FileIcons.names: Action {
+        width: root.narrow ? root.width : (root.width - 10px)/2;
+        x: root.narrow ? 0px : mod(i,2)*(self.width + 10px);
+        y: 110px + (root.narrow ? i : floor(i/2))*64px;
+        height: 56px;
+        active: Settings.icon-style==i;
+        label: name; icon-only: true; outlined: true;
+        background: self.active ? #102c4d : self.hot ? #172942 : #0d1726;
+        border-color: self.active ? Theme.accent : self.hot ? #8ab7d8 : Theme.rule;
+        accessible-role: radio-button;
+        accessible-checked: self.active;
+        invoked => { Settings.icon-style=i; }
+        Rectangle { x: 11px; width: 14px; height: 14px; border-radius: 7px;
+            border-width: 1px; border-color: parent.active ? Theme.accent : #788ca5;
+            if parent.active: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.accent; }
+        }
+        Label { x: 34px; text: name; font-size: 14px; color: parent.active ? Theme.accent : Theme.ink;
+            font-weight: parent.active ? 600 : 400; }
+        for j in 4: Image {
+            width: min(44px, (parent.width - 146px)/4); height: self.width;
+            x: parent.width - 6px - (4 - j)*(self.width + 4px);
+            source: FileIcons.large[i*4+j]; accessible-role: none;
+        }
+    }
+    Rectangle {
+        y: root.narrow ? 368px : 240px; height: 170px;
+        Label { x: 0px; y: 0px; font-size: 13px; color: #a8bdd8;
+            text: Settings.explorer ? "Applies to Files and formats that open with RAVE MP by default." : "Applies to Files. Windows icons require installer Explorer integration."; }
+        Rectangle { y: 31px; height: 1px; background: Theme.rule; }
+        Label { x: 0px; y: 47px; text: "Always on top for this session"; }
+        Switch { x: 238px; y: 43px; checked: Settings.pin; label: "Always on top"; toggle => {Settings.pin=!Settings.pin;} }
+        Label { x: 0px; y: 83px; text: "Software video decoding"; }
+        Switch { x: 238px; y: 79px; checked: Settings.software; label: "Use software decoding"; toggle=>{Settings.software=!Settings.software;} }
+        Label { x: 0px; y: 111px; text: "Use for decoder or driver issues. Takes effect on the next video."; font-size: 13px; color: #a8bdd8; }
+        Label { x: 0px; y: 137px; text: "Ctrl+O   Open file       Ctrl+Shift+O   Open folder       F11   Fullscreen"; font-size: 13px; color: #a8bdd8; }
+    }
+}

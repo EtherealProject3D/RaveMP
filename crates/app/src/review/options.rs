@@ -8,6 +8,10 @@ pub fn run(ui: &MainWindow, tag: &str) {
     match tag {
         "settingsAbout" => o.set_page(4),
         "settingsGeneral" => o.set_page(0),
+        "settingsGeneralSmall" => {
+            o.set_page(0);
+            ui.window().set_size(slint::LogicalSize::new(600., 360.));
+        }
         "settingsAboutSmall" => {
             o.set_page(4);
             ui.window().set_size(slint::LogicalSize::new(600., 360.));

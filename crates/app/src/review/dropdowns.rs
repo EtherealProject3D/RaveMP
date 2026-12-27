@@ -103,6 +103,100 @@ pub fn audio(ui: &MainWindow, finish: impl FnOnce(&MainWindow) + 'static) {
     });
 }
 
+pub fn live(ui: &MainWindow, tag: &str, finish: impl FnOnce(&MainWindow) + 'static) {
+    use slint::winit_030::WinitWindowAccessor;
+    let reload = tag == "liveReload";
+    let index = match tag {
+        "live100" => 1,
+        "live110" => 2,
+        "live125" => 3,
+        "live150" => 4,
+        "live175" => 5,
+        "live200" => 6,
+        _ => 0,
+    };
+    // Start after native window creation and the saved scale have settled.
+    after(ui, 1300, move |ui| {
+        let o = ui.global::<Settings>();
+        o.invoke_command("open".into(), 0);
+        o.set_page(0);
+        let initial = ui.window().scale_factor();
+        if reload {
+            assert_eq!(initial, 1.25);
+            assert_eq!(o.get_icon_style(), 1);
+            finish(ui);
+            return;
+        }
+        let expected = match index {
+            1 => 1.,
+            2 => 1.1,
+            3 => 1.25,
+            4 => 1.5,
+            5 => 1.75,
+            6 => 2.,
+            _ => ui
+                .window()
+                .with_winit_window(|w| w.scale_factor() as f32)
+                .unwrap(),
+        };
+        let style = match index {
+            1 => 0,
+            3 => 1,
+            4 => 3,
+            _ => 2,
+        };
+        let old_style = o.get_applied_style();
+        o.invoke_command("reset".into(), 0);
+        assert_eq!(o.get_icon_style(), 2);
+        o.invoke_command("cancel".into(), 0);
+        assert_eq!(ui.window().scale_factor(), initial);
+        o.invoke_command("open".into(), 0);
+        o.set_page(0);
+        assert_eq!(o.get_icon_style(), old_style);
+        let size = ui.window().size().to_logical(initial);
+        let side = if size.width < 760. {
+            62.
+        } else {
+            (size.width * 0.195).clamp(160., 235.)
+        };
+        choose(ui, side + 298., 120., index, move |ui| {
+            let o = ui.global::<Settings>();
+            assert_eq!(o.get_scale_index(), index as i32);
+            assert_eq!(
+                ui.window().scale_factor(),
+                initial,
+                "draft must not change scale"
+            );
+            let (x, y) = if size.width < 820. {
+                (side + 80., 243. + 64. * style as f32)
+            } else {
+                (
+                    side + 80. + (style % 2) as f32 * (size.width - side - 36.) / 2.,
+                    243. + 64. * (style / 2) as f32,
+                )
+            };
+            click(ui, x, y);
+            assert_eq!(o.get_icon_style(), style);
+            click(ui, size.width - 65., size.height - 32.);
+            assert!(!ui.get_show_options());
+            after(ui, 450, move |ui| {
+                assert_eq!(
+                    ui.window().scale_factor(),
+                    expected,
+                    "Apply must update the running window"
+                );
+                let o = ui.global::<Settings>();
+                assert_eq!(o.get_applied_style(), style);
+                o.invoke_command("open".into(), 0);
+                o.set_page(0);
+                assert_eq!(o.get_icon_style(), style);
+                assert_eq!(o.get_scale_index(), index as i32);
+                finish(ui);
+            });
+        });
+    });
+}
+
 pub fn video(ui: &MainWindow, finish: impl FnOnce(&MainWindow) + 'static) {
     wait_for_tracks(ui, Instant::now(), finish);
 }

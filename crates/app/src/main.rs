@@ -5,6 +5,8 @@ mod bindings;
 mod browser;
 mod chrome;
 mod controller;
+mod explorer;
+mod formats;
 mod geometry;
 mod navigation;
 mod options;
@@ -40,7 +42,7 @@ fn main() {
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let prefs = preferences::Preferences::load(&preferences::location());
-    options::configure_scale(prefs.scale_percent);
+    let scale = prefs.scale_percent;
     #[cfg(feature = "review")]
     let start = std::time::Instant::now();
     slint::BackendSelector::new()
@@ -60,11 +62,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             ui.global::<Library>()
                 .set_warning(format!("Window controls unavailable · {error}").into());
         }
-        if let Some(ui) = weak.upgrade()
-            && (!cfg!(feature = "review")
-                || std::env::var("RAVE_REVIEW").is_ok_and(|v| v.starts_with("geometry")))
-        {
-            geometry::restore(&ui, bounds);
+        if let Some(ui) = weak.upgrade() {
+            let restore_bounds = !cfg!(feature = "review")
+                || std::env::var("RAVE_REVIEW")
+                    .is_ok_and(|v| v.starts_with("geometry") || v == "liveReload");
+            geometry::restore(&ui, bounds.filter(|_| restore_bounds), scale);
         }
     })?;
     ui.run()?;

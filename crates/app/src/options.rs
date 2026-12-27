@@ -14,21 +14,8 @@ fn scale_index(percent: u16) -> i32 {
     SCALES.iter().position(|&s| s == percent).unwrap_or(0) as i32
 }
 
-pub fn configure_scale(percent: u16) {
-    // Slint caches this setting when the window backend is created. Never
-    // change the system DPI or override a review run's explicit scale.
-    if scale_index(percent) > 0
-        && !(cfg!(feature = "review") && std::env::var_os("SLINT_SCALE_FACTOR").is_some())
-    {
-        // SAFETY: Windows permits setting the process environment. This runs
-        // before constructing the backend or starting application workers.
-        unsafe {
-            std::env::set_var(
-                "SLINT_SCALE_FACTOR",
-                (f32::from(percent) / 100.).to_string(),
-            )
-        };
-    }
+pub fn valid_scale(percent: u16) -> u16 {
+    SCALES[scale_index(percent) as usize]
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -95,6 +82,7 @@ fn draft(ui: &MainWindow, p: &Preferences, page: i32) {
     }
     if page <= 0 {
         o.set_scale_index(scale_index(p.scale_percent));
+        o.set_icon_style(p.icon_style as i32);
         o.set_software(b.software);
         o.set_pin(page < 0 && ui.get_pinned());
     }
@@ -133,6 +121,7 @@ pub fn live(ui: &MainWindow, s: &Session) {
     let o = ui.global::<Settings>();
     let b = &s.prefs.behavior;
     o.set_force_software(b.software);
+    o.set_applied_style(s.prefs.icon_style as i32);
     o.set_wrapping(b.wrap);
     o.set_stepping(b.hold);
     o.set_switch_arrows(b.arrows);
@@ -167,10 +156,15 @@ fn apply(ui: &MainWindow, s: &mut Session) {
         }
     }
     ui.set_pinned(o.get_pin());
-    s.prefs.scale_percent = SCALES
+    s.prefs.icon_style = o.get_icon_style() as usize;
+    let percent = SCALES
         .get(o.get_scale_index() as usize)
         .copied()
         .unwrap_or(0);
+    if percent != s.prefs.scale_percent {
+        s.prefs.scale_percent = percent;
+        crate::geometry::apply_scale(ui, percent);
+    }
     s.prefs.updates.automatic = o.get_automatic();
     s.prefs.updates.previews = o.get_previews();
     s.prefs.recent_enabled = o.get_recent();
@@ -220,8 +214,6 @@ fn browse(ui: &MainWindow, i: usize) {
     });
 }
 pub fn bind(ui: &MainWindow, state: State) {
-    ui.global::<Settings>()
-        .set_start_scale(scale_index(state.borrow().prefs.scale_percent));
     live(ui, &state.borrow());
     let weak = ui.as_weak();
     ui.global::<Settings>().on_command(move |cmd, n| {

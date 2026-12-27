@@ -1,6 +1,7 @@
 mod engine;
 mod input;
 mod layout;
+pub mod m3u;
 mod metadata;
 mod playlists;
 mod queue;

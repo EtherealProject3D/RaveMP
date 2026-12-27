@@ -52,7 +52,10 @@ impl Session {
             ..Default::default()
         });
         let weak = ui.as_weak();
-        let writer = Writer::start(path, move |error| {
+        let installed = crate::explorer::installed();
+        ui.global::<crate::Settings>()
+            .set_explorer(installed.is_some());
+        let writer = Writer::start(path, installed, prefs.icon_style, move |error| {
             let _ = weak.upgrade_in_event_loop(move |ui| {
                 let message = error.unwrap_or_default();
                 ui.global::<crate::Settings>()
@@ -60,6 +63,7 @@ impl Session {
                 let lib = ui.global::<Library>();
                 if !message.is_empty()
                     || lib.get_warning().starts_with("Settings could not be saved")
+                    || lib.get_warning().starts_with("Windows icons")
                 {
                     lib.set_warning(message.into());
                 }

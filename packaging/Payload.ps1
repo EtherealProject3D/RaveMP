@@ -7,7 +7,7 @@ function Get-FileId([string]$Relative) {
     } finally { $sha.Dispose() }
 }
 
-function Write-PlayerPayload([string]$Root, [string]$Name, [string]$Output, [string[]]$Extensions) {
+function Write-PlayerPayload([string]$Root, [string]$Name, [string]$Output, [object[]]$Extensions) {
     $w = [Text.StringBuilder]::new()
     $null = $w.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"><Fragment>')
     $dirs = @{'.'='INSTALLFOLDER'; 'bin'='PlayerBin'}
@@ -28,7 +28,15 @@ function Write-PlayerPayload([string]$Root, [string]$Name, [string]$Output, [str
     $command = '&quot;[#PlayerExe]&quot; &quot;%1&quot;'
     $app = "Software\Classes\Applications\$Name.exe"
     $null = $w.AppendLine(('<RegistryValue Root="HKCU" Key="{0}\shell\open\command" Type="string" Value="{1}" KeyPath="yes"/>' -f $app,$command))
-    foreach ($ext in $Extensions) {
+    $capabilities = "Software\$Name\Capabilities"
+    $null = $w.AppendLine(('<RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="{0}" Type="string" Value="{1}"/>' -f $Name,$capabilities))
+    $null = $w.AppendLine(('<RegistryKey Root="HKCU" Key="{0}"><RegistryValue Name="ApplicationName" Type="string" Value="{1}"/><RegistryValue Name="ApplicationDescription" Type="string" Value="View images and play audio, video and playlists."/><RegistryValue Name="ApplicationIcon" Type="string" Value="&quot;[#PlayerExe]&quot;,0"/></RegistryKey>' -f $capabilities,$Name))
+    foreach ($item in $Extensions) {
+        $ext = $item.Extension
+        $prog = "RaveMP.$ext"
+        $null = $w.AppendLine(('<RegistryValue Root="HKCU" Key="{0}\FileAssociations" Name=".{1}" Type="string" Value="{2}"/>' -f $capabilities,$ext,$prog))
+        $null = $w.AppendLine(('<RegistryValue Root="HKCU" Key="Software\Classes\.{0}\OpenWithProgids" Name="{1}" Type="string" Value=""/>' -f $ext,$prog))
+        $null = $w.AppendLine(('<RegistryKey Root="HKCU" Key="Software\Classes\{0}"><RegistryValue Type="string" Value="{1} {2} file"/><RegistryKey Key="DefaultIcon"><RegistryValue Type="string" Value="&quot;[#PlayerExe]&quot;,-{3}"/></RegistryKey><RegistryKey Key="shell\open\command"><RegistryValue Type="string" Value="{4}"/></RegistryKey></RegistryKey>' -f $prog,$Name,$ext.ToUpperInvariant(),$item.Resource,$command))
         $key = "Software\Classes\SystemFileAssociations\.$ext\shell\RaveMP.Open"
         $null = $w.AppendLine(('<RegistryValue Root="HKCU" Key="{0}\SupportedTypes" Name=".{1}" Type="string" Value=""/>' -f $app,$ext))
         $null = $w.AppendLine(('<RegistryKey Root="HKCU" Key="{0}"><RegistryValue Type="string" Value="Open with RAVE MP"/><RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/><RegistryValue Name="Icon" Type="string" Value="&quot;[#PlayerExe]&quot;,0"/><RegistryKey Key="command"><RegistryValue Type="string" Value="{1}"/></RegistryKey></RegistryKey>' -f $key,$command))

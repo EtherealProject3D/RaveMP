@@ -8,6 +8,7 @@ use slint::ComponentHandle;
 use std::path::PathBuf;
 
 struct Target {
+    playlist: Option<Vec<browser::Entry>>,
     section: Section,
     folder: PathBuf,
     listing: Listing,
@@ -16,6 +17,7 @@ struct Target {
 fn resolve(path: PathBuf, section: Section, shortcuts: Vec<PathBuf>) -> Result<Target, String> {
     if path.as_os_str().is_empty() {
         return Ok(Target {
+            playlist: None,
             section,
             folder: path,
             listing: places(&shortcuts),
@@ -28,15 +30,24 @@ fn resolve(path: PathBuf, section: Section, shortcuts: Vec<PathBuf>) -> Result<T
         .map_err(|_| format!("Cannot access {}.", browser::title(&path)))?;
     if meta.is_dir() {
         return Ok(Target {
+            playlist: None,
             section,
             listing: browser::scan(&path, section)?,
             folder: path,
             file: None,
         });
     }
+    let playlist = crate::audio::m3u::matches(&path)
+        .then(|| crate::audio::m3u::read(&path))
+        .transpose()?;
+    let path = playlist
+        .as_ref()
+        .map(|tracks| tracks[0].path.clone())
+        .unwrap_or(path);
     let section = Section::classify(&path).ok_or("Choose an audio, video or image file.")?;
     let folder = path.parent().ok_or("Missing parent folder.")?.to_owned();
     Ok(Target {
+        playlist,
         section,
         listing: browser::scan(&folder, section)?,
         folder,
@@ -164,7 +175,10 @@ fn request(ui: &MainWindow, state: State, path: PathBuf, action: Move, fallback:
                 session.audio.open(
                     &ui,
                     &file,
-                    &session.browsers[Section::Audio as usize].listing.files,
+                    target
+                        .playlist
+                        .as_deref()
+                        .unwrap_or(&session.browsers[Section::Audio as usize].listing.files),
                 );
                 if first && session.prefs.behavior.compact() {
                     session.audio.compact(&ui);

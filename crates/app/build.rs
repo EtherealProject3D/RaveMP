@@ -1,4 +1,7 @@
 use image::imageops::FilterType;
+mod file_icons;
+#[path = "src/formats.rs"]
+mod formats;
 use std::{env, error::Error, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -42,11 +45,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     if env::var("CARGO_CFG_TARGET_OS")? == "windows" {
         let ico = out.join("rave.ico");
         app_icon.save(&ico)?;
-        winresource::WindowsResource::new()
+        let mut resources = winresource::WindowsResource::new();
+        resources
             .set("ProductName", "RAVE MP")
             .set("FileDescription", "RAVE MP")
-            .set_icon(ico.to_str().unwrap())
-            .compile()?;
+            .set_icon(ico.to_str().unwrap());
+        println!("cargo:rerun-if-changed=src/formats.rs");
+        println!("cargo:rerun-if-changed=file_icons");
+        file_icons::build(&out, &mut resources)?;
+        resources.compile()?;
     }
     let config = slint_build::CompilerConfiguration::new()
         .with_include_paths(vec![out])

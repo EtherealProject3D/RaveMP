@@ -1,9 +1,10 @@
+import { General } from "general.slint";
 import { Keys,KeyList,Capture } from "bindings.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Settings } from "settings.slint";
 import { FolderOptions } from "options-files.slint";
 import { Theme,Action } from "controls.slint";
-import { Select,Switch,Label } from "settings-widgets.slint";
+import { Select,Label } from "settings-widgets.slint";
 import { About } from "about.slint";
 
 component Behavior inherits Rectangle {
@@ -49,36 +50,19 @@ export component Options inherits Rectangle {
     }
     ScrollView {
         x: root.side + 22px; y: 46px; height: root.height - 115px; width: root.width - self.x - 12px;
-        content-width: self.width; content-height: max(Settings.page==3 ? 95px+42px*Keys.rows.length : 460px,self.height);
+        content-width: self.width; content-height: max(Settings.page==3 ? 95px+42px*Keys.rows.length : Settings.page==0 && root.width<820px ? 596px : 460px,self.height);
         Label { x: 0px; y: 9px; text: root.pages[Settings.page]; font-weight: 700; font-size: 28px; }
+        if Settings.page==0: General { x: 0px; y: 59px; width: parent.width - 12px; height: parent.height - 59px; narrow: root.width<820px; }
         if Settings.page==1: FolderOptions { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
         if Settings.page==3: KeyList { x: 0px; y: 55px; width: parent.width - 12px; height: parent.height - 55px; }
         if Settings.page==2: Behavior { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
         if Settings.page==4: About { x: 0px; y: 52px; width: parent.width - 12px; height: 400px; }
-        if Settings.page==0: Rectangle {
-            y: 59px; height: 90px;
-            Label { x: 0px; y: 0px; height: 31px; text: "Interface scale"; }
-            Select { x: 238px; y: 0px; width: 210px;
-                items: ["Automatic (Windows)", "100%", "110%", "125%", "150%", "175%", "200%"];
-                selected: Settings.scale-index; pick(n) => { Settings.scale-index=n; } }
-            Label { x: 0px; y: 40px; text: Settings.scale-index==Settings.start-scale ? "Automatic follows the display scale set in Windows." : "Apply and reopen RAVE MP to use this scale."; color: Theme.accent; }
-        }
-        if Settings.page==0: Rectangle {
-            y: 155px; height: 211px;
-            Label { x: 0px; y: 0px; text: "Always on top for this session"; }
-            Label {x: 0px; y: 144px; text: "Software video decoding"; }
-            Switch {x: 238px; y: 144px; checked: Settings.software; label: "Use software decoding"; toggle=>{Settings.software=!Settings.software;}}
-            Label {x: 0px; y: 183px; text: "Use this for decoder or driver issues. Takes effect on the next video."; color: #a8bdd8; }
-            Switch { x: 238px; y: 0px; checked: Settings.pin; label: "Always on top";toggle => {Settings.pin=!Settings.pin;} }
-            Label { x: 0px; y: 57px; text: "Ctrl+O   Open file          Ctrl+Shift+O   Open folder"; color: #a8bdd8; }
-            Label { x: 0px; y: 86px; text: "F11   Fullscreen           Esc   Close menu or leave fullscreen"; color: #a8bdd8; }
-        }
     }
     Rectangle { y: root.height - 65px; height: 1px; background: Theme.rule; }
     Action { x: 14px; y: parent.height - 49px; width: 142px; height: 34px; label: "Restore defaults";
         invoked => {Settings.command("reset",0);} }
     Label { x: 162px; y: parent.height - 58px; height: 50px; width: parent.width - 405px; wrap: word-wrap;
-        text: Settings.error!="" ? Settings.error : Settings.save-error!="" ? Settings.save-error : Settings.scale-index!=Settings.start-scale ? "Scale changes after reopening RAVE MP." : "";
+        text: Settings.error!="" ? Settings.error : Settings.save-error;
         font-size: 12px; color: Settings.error!="" || Settings.save-error!="" ? #ffa9a8 : Theme.accent; }
     Action { x: parent.width - 230px; y: parent.height - 49px; width: 100px; height: 34px; label: "Cancel";
         outlined: true; invoked => {Settings.command("cancel",0);} }

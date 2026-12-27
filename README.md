@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**RAVE MP 0.11.1 · Windows x64 preview.** [Download v0.11.1](https://github.com/EtherealProject3D/RaveMP/releases/tag/v0.11.1) · [Install or run portable](#k--windows-packages) · [Build and verification notes](docs/Milestones-F-K.md) · [Manual checks](MANUAL-TESTING.md). The images below are design references.
+**RAVE MP 0.11.2 · Windows x64.** [Download v0.11.2](https://github.com/EtherealProject3D/RaveMP/releases/tag/v0.11.2) · [Install or run portable](#k--windows-packages) · [Build and verification notes](docs/Milestones-F-K.md) · [Manual checks](MANUAL-TESTING.md). The images below are design references.
 
 ## Try the prototype
 
@@ -24,7 +24,13 @@ Double-click a file or select it and press Enter. **Continue** returns to the cu
 
 ### F · Options
 
-In **General → Interface scale**, Automatic follows Windows. For a fixed scale, select 100%, 110%, 125%, 150%, 175% or 200%, choose Apply and reopen RAVE MP. This affects all layouts, including compact audio. Image zoom remains independent.
+In **General → Interface scale**, choose Automatic to follow Windows or a fixed scale of 100%, 110%, 125%, 150%, 175% or 200%. **Apply** resizes the running interface without restarting playback. Image zoom remains independent. Cancel leaves the current size alone.
+
+In **General → File icon style**, preview Documents, Glass tiles, Motion (default) or Outline. Apply saves one style for all categories. Green indicates images, blue video, violet audio and amber playlists. The Files panel uses the selected symbols and keeps available thumbnails.
+
+For Windows Explorer icons, install the MSI with **Explorer integration** and choose RAVE MP for the desired extensions under **Windows Settings → Apps → Default apps**. Existing Windows choices stay intact. Thumbnails and a file's own artwork can take precedence over file icons. The portable player changes only its own Files panel.
+
+Use **Open file → Audio playlists** in Home or Audio to play an existing UTF-8 M3U or M3U8 file. The player puts available local audio tracks in the temporary queue in playlist order. It skips missing tracks, streams and nested playlists. The file stays unchanged. The limit is 2 MiB and 10,000 playable entries.
 
 **About & Updates** shows the app version, build ID, platform and package type. The app checks public GitHub Releases at startup at most once every 24 hours by default. Turn off automatic checks here or enable previews, then choose Apply. Manual checks work even when automatic checks are off. The check sends a request to GitHub with the app version. It does not send your library, filenames or settings.
 

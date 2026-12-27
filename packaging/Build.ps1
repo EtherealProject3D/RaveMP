@@ -34,8 +34,9 @@ try {
     Get-ChildItem -LiteralPath $root -File -Recurse | Where-Object Extension -In '.exe','.dll' | ForEach-Object {
         [pscustomobject]@{path=[IO.Path]::GetRelativePath($root,$_.FullName); version=$_.VersionInfo.FileVersion; sha256=(Get-FileHash -LiteralPath $_.FullName).Hash}
     } | Export-Csv -NoTypeInformation -Encoding utf8 -Path "$root\Notices\Binaries.csv"
-    $extensions=[regex]::Matches(((Get-Content -Raw crates/app/src/selection.rs) -split 'pub fn classify')[0],'"([a-z0-9]+)"') | ForEach-Object { $_.Groups[1].Value }
-    if ($extensions.Count -ne 26) {throw 'Review the extension list before packaging.'}
+    $manifest=(Get-ChildItem target/release/build/rave-mp-*/out/file-icons.csv | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+    $extensions=Import-Csv -LiteralPath $manifest
+    if ($extensions.Count -ne 28) {throw 'Review the extension list before packaging.'}
     Write-PlayerPayload $root $name "$work\Payload.wxs" $extensions
     $terms=foreach ($file in @('LICENSE','BRANDING.md')) {
         (Get-Content -Raw $file).Replace('\','\\').Replace('{','\{').Replace('}','\}') -replace '\r?\n','\par '
@@ -43,10 +44,11 @@ try {
     $rtf='{\rtf1\ansi\fs19 '+($terms -join '\page ')+'}'
     $rtf=[regex]::Replace($rtf,'[^\x00-\x7F]',{param($m) '\u'+[int][char]$m.Value+'?'})
     [IO.File]::WriteAllText("$work\Terms.rtf",$rtf)
-    $icon=(Get-ChildItem target/release/build/rave-mp-*/out/rave.ico | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+    $icon=Join-Path (Split-Path $manifest) 'rave.ico'
     $buildArgs=@('build','-arch','x64','-ext','WixToolset.UI.wixext/4.0.6','-d',"Name=$name",'-d',"Version=$version",'-d',"Icon=$icon",'-d',"Terms=$work\Terms.rtf",'-d','Upgrade=44C08467-B032-4475-8CDA-92115254B833','-intermediateFolder',"$work\obj",'packaging\Windows.wxs',"$work\Payload.wxs",'-o',"$work\$prefix.msi")
     & target\wix\wix.exe @buildArgs
     if ($LASTEXITCODE) {throw 'Windows Installer build failed.'}
+    & "$PSScriptRoot/Test-FileIcons.ps1" -Installer "$work\$prefix.msi" -Player "$bin\RAVE MP.exe" -Manifest $manifest
     Copy-Item -LiteralPath "$work\$prefix.msi" -Destination $output -Force
     'Launch bin\RAVE MP.exe. Settings and playlists are stored in the Data folder next to this file.' | Set-Content "$root\portable.txt"
     [IO.Compression.ZipFile]::CreateFromDirectory($root,"$work\$prefix-portable.zip")

@@ -2,6 +2,8 @@ import { Lists } from "playlists-state.slint";
 import { Audio } from "audio-state.slint";
 import { Theme } from "controls.slint";
 import { Library, Tile } from "library.slint";
+import { FileIcons } from "file-icons.slint";
+import { Settings } from "settings.slint";
 
 export component Preview inherits Rectangle {
     in property <Tile> item;
@@ -17,7 +19,12 @@ export component Preview inherits Rectangle {
         source: root.item.art; width: parent.width; height: parent.height;
         image-fit: cover; accessible-role: none;
     }
-    if item.art.width == 0: Image {
+    if item.art.width == 0 && item.kind > 0: Image {
+        source: FileIcons.small[Settings.applied-style*4+3 - root.item.kind];
+        width: min(52px,parent.height * 0.65); height: self.width;
+        accessible-role: none;
+    }
+    if item.art.width == 0 && item.kind == 0: Image {
         source: root.item.kind == 1 || root.item.label == "Music" ? @image-url("icons/audio.svg") :
             root.item.kind == 2 || root.item.label == "Videos" ? @image-url("icons/video.svg") :
             root.item.kind == 3 || root.item.label == "Pictures" ? @image-url("icons/images.svg") :
@@ -27,7 +34,7 @@ export component Preview inherits Rectangle {
         width: min(34px,parent.height * 0.5); height: self.width;
         colorize: Theme.accent; accessible-role: none;
     }
-    if item.kind == 2 || item.kind == 1: Rectangle {
+    if item.art.width > 0 && (item.kind == 2 || item.kind == 1): Rectangle {
         x: parent.width - 28px; y: 5px; width: 23px; height: 20px;
         border-radius: 4px; background: #020612d0;
         Image { source: root.item.kind == 1 ? @image-url("icons/audio.svg") : @image-url("icons/video.svg");
@@ -55,11 +62,12 @@ export component TileView inherits Rectangle {
         y: 0px; width: root.width; height: root.height - 25px;
         item: root.item; selected: root.selected; hot: touch.has-hover;
     }
-    if !grid: Image {
-        x: 8px; width: 18px; height: 18px; colorize: Theme.accent;
-        source: root.item.kind == 1 ? @image-url("icons/audio.svg") :
-            root.item.kind == 2 ? @image-url("icons/video.svg") :
-            root.item.kind == 3 ? @image-url("icons/images.svg") : @image-url("icons/folder.svg");
+    if !grid && root.item.kind == 0: Image {
+        x: 8px; width: 18px; height: 18px; colorize: Theme.accent; source: @image-url("icons/folder.svg");
+    }
+    if !grid && root.item.kind > 0: Image {
+        x: 6px; width: 22px; height: 22px;
+        source: FileIcons.small[Settings.applied-style*4+3 - root.item.kind];
     }
     Text {
         x: root.grid ? 1px : 34px;

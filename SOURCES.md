@@ -1,6 +1,6 @@
-# RAVE MP v0.11.1 · Source and third-party notices
+# RAVE MP v0.11.2 · Source and third-party notices
 
-The [first release](https://github.com/EtherealProject3D/RaveMP/releases/tag/v0.11.1) includes two Windows packages, application and dependency sources, and SHA-256 checksums. Both packages contain Windows x64 build 2026.12.27.022148 UTC. The preview notes inside them predate publication.
+The [v0.11.2 release](https://github.com/EtherealProject3D/RaveMP/releases/tag/v0.11.2) includes two Windows packages, application and dependency sources, and SHA-256 checksums. Both packages contain Windows x64 build 2026.12.27.032949 UTC. The preview notes inside them predate publication.
 
 ## Application and Rust dependencies
 

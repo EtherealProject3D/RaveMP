@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.2 · Windows release
+
+- Apply interface scaling without restarting the player. Automatic returns to the Windows display scale.
+- Preview and save Motion (default), Documents, Glass tiles or Outline under General. Files uses the chosen symbols. Optional MSI Explorer integration adds format-specific icons for 28 extensions without changing default apps.
+- Open UTF-8 M3U and M3U8 playlists of local audio as a temporary queue.
+
 ## 0.11.1 · Windows preview
 
 Added automatic Windows scaling and six fixed sizes in General. About & Updates shows the version, build ID and package type. Update checks support stable and preview releases, verified downloads, an installation prompt and separate portable copies. Windows Installer now replaces older builds even when they share the same version number. Settings write errors remain visible in Options until a save succeeds.

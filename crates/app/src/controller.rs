@@ -48,6 +48,9 @@ fn pick(ui: &MainWindow, state: State, mode: i32) {
                     dialog = dialog.add_filter(format!("{s:?}"), s.extensions());
                 }
             }
+            if matches!(section, Section::Home | Section::Audio) {
+                dialog = dialog.add_filter("Audio playlists", crate::formats::PLAYLISTS);
+            }
             dialog.add_filter("All files", &["*"]).pick_file().await
         };
         if let (Some(file), Some(ui)) = (selected, weak.upgrade()) {
@@ -244,6 +247,18 @@ fn inputs(ui: &MainWindow, state: State) {
         let Some(ui) = weak.upgrade() else {
             return EventResult::Propagate;
         };
+        if let WindowEvent::ScaleFactorChanged {
+            inner_size_writer, ..
+        } = event
+            && state.borrow().prefs.scale_percent != 0
+        {
+            // A fixed interface size also keeps its physical bounds across monitors.
+            let size = window.size();
+            let _ = inner_size_writer
+                .clone()
+                .request_inner_size((size.width, size.height).into());
+            return EventResult::PreventDefault;
+        }
         if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
             crate::geometry::remember(&ui, &state);
         }

@@ -1,7 +1,9 @@
 export struct FolderChoice { path:string, last:bool, view:int }
 export global Settings {
     in-out property <int> scale-index;
-    in property <int> start-scale;
+    in-out property <int> icon-style: 2;
+    in property <int> applied-style: 2;
+    in property <bool> explorer;
     in property <string> save-error;
     in-out property <bool> automatic;
     in-out property <bool> previews;

@@ -11,6 +11,7 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 #[serde(default)]
 pub struct Preferences {
     pub scale_percent: u16,
+    pub icon_style: usize,
     pub updates: crate::updates::Preferences,
     pub bindings: crate::bindings::Map,
     pub behavior: crate::options::Behavior,
@@ -51,6 +52,7 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             scale_percent: 0,
+            icon_style: crate::formats::MOTION,
             updates: Default::default(),
             bindings: Default::default(),
             behavior: Default::default(),
@@ -79,6 +81,10 @@ impl Preferences {
             .ok()
             .and_then(|s| serde_json::from_slice(&s).ok())
             .unwrap_or_default();
+        prefs.scale_percent = crate::options::valid_scale(prefs.scale_percent);
+        if prefs.icon_style >= crate::formats::STYLES.len() {
+            prefs.icon_style = crate::formats::MOTION;
+        }
         if !(0..=2).contains(&prefs.panel) {
             prefs.panel = 1;
         }
@@ -105,6 +111,12 @@ impl Preferences {
 pub fn location() -> PathBuf {
     #[cfg(feature = "review")]
     if let Some(tag) = std::env::var_os("RAVE_REVIEW") {
+        if tag == "audioPlaylistScale" {
+            return PathBuf::from("target/review/audio-scale.json");
+        }
+        if tag.to_string_lossy().starts_with("live") {
+            return PathBuf::from("target/review/live-test.json");
+        }
         if tag.to_string_lossy().starts_with("geometry") {
             return PathBuf::from("target/review/window.json");
         }
@@ -135,21 +147,45 @@ pub struct Writer {
     worker: Option<thread::JoinHandle<()>>,
 }
 impl Writer {
-    pub fn start(path: PathBuf, report: impl Fn(Option<String>) + Send + 'static) -> Self {
+    pub fn start(
+        path: PathBuf,
+        installed: Option<String>,
+        initial: usize,
+        report: impl Fn(Option<String>) + Send + 'static,
+    ) -> Self {
         let (tx, rx) = mpsc::channel::<Preferences>();
         let worker = thread::spawn(move || {
+            // An MSI upgrade may have restored Motion in the registry.
+            let mut applied = None;
+            let mut icons = |style| {
+                if let Some(exe) = &installed
+                    && applied != Some(style)
+                {
+                    crate::explorer::sync(exe, style)
+                        .map_err(|e| format!("Windows icons could not be updated ({e})."))?;
+                    applied = Some(style);
+                }
+                Ok::<(), String>(())
+            };
             let mut failed = false;
+            if let Err(message) = icons(initial) {
+                report(Some(message));
+                failed = true;
+            }
             while let Ok(mut prefs) = rx.recv() {
                 for next in rx.try_iter() {
                     prefs = next;
                 }
-                match prefs.save(&path) {
-                    Err(e) => {
+                match prefs
+                    .save(&path)
+                    .map_err(|e| {
+                        format!("Settings could not be saved to {} ({e}).", path.display())
+                    })
+                    .and_then(|_| icons(prefs.icon_style))
+                {
+                    Err(message) => {
                         failed = true;
-                        report(Some(format!(
-                            "Settings could not be saved to {} ({e}).",
-                            path.display()
-                        )));
+                        report(Some(message));
                     }
                     Ok(()) if failed => {
                         failed = false;
@@ -188,7 +224,7 @@ mod tests {
         let path = tmp.path().join("settings.json");
         fs::create_dir(&path).unwrap();
         let (tx, rx) = mpsc::channel();
-        let writer = Writer::start(path.clone(), move |e| tx.send(e).unwrap());
+        let writer = Writer::start(path.clone(), None, 2, move |e| tx.send(e).unwrap());
         let wait = std::time::Duration::from_secs(5);
         writer.store(&Preferences::default());
         assert!(
@@ -207,6 +243,7 @@ mod tests {
             serde_json::from_str(r#"{"views":[0,2,1,0],"behavior":{"wrap":true}}"#).unwrap();
         assert!(old.behavior.wrap && old.updates.automatic && !old.updates.previews);
         assert_eq!(old.scale_percent, 0);
+        assert_eq!(old.icon_style, crate::formats::MOTION);
         assert_eq!(old.views, [0, 2, 1, 0]);
     }
     #[test]
@@ -216,9 +253,10 @@ mod tests {
         let path = root.join("settings.json");
         assert_eq!(Preferences::load(&path).panel, 1);
         for panel in [2, 0, 1] {
-            let writer = Writer::start(path.clone(), |_| panic!("save failed"));
+            let writer = Writer::start(path.clone(), None, 2, |_| panic!("save failed"));
             let prefs = Preferences {
                 panel,
+                icon_style: panel as usize,
                 pins: vec!["C:\\Photos".into()],
                 views: [1, 0, 2, 1],
                 ..Default::default()
@@ -227,6 +265,7 @@ mod tests {
             drop(writer);
             let loaded = Preferences::load(&path);
             assert_eq!(loaded.panel, panel);
+            assert_eq!(loaded.icon_style, prefs.icon_style);
             assert_eq!(loaded.pins, prefs.pins);
             assert_eq!(loaded.views, prefs.views);
             assert!(!loaded.recent_enabled);

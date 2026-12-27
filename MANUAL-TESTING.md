@@ -2,6 +2,15 @@
 
 Use copies of representative media. Record the build, monitor scale, device, result and any unexpected behavior. P0 checks block a public release. P1 checks cover usability and hardware coverage. Partial results below leave the corresponding checkbox open.
 
+## 0.11.2 · Windows release checks
+
+Local review exercised all six fixed scales and Automatic on one display, the four icon styles, reset and Cancel, and the saved choice after reopening. A muted three-entry M3U8 continued playing at 150% through the switch to compact mode. The MSI database and executable passed the registration and icon extraction checks. These checks leave the installed player and Windows defaults alone.
+
+- [ ] Upgrade a 0.11.1 installation. Check preferences, playlists, shortcut, and unchanged default apps. Confirm About reports 0.11.2.
+- [ ] With Explorer integration enabled, choose RAVE MP for test file types in Windows Default apps. Compare large icons with thumbnails off and small icons in Details. Apply each style, restart and check an unrelated file type stays unchanged. Check uninstallation removes the app's registrations.
+- [ ] Try Automatic and fixed scale on different physical displays while playing audio or video. Check hit targets, compact mode, window placement, fullscreen and playback continuity.
+- [ ] Check opening a local UTF-8 M3U8 with relative filenames, missing tracks and duplicates from Explorer. Confirm queue order and verify the original stays unchanged.
+
 ## 0.11.1 upgrade checks
 
 **Local Windows results for build 2026.12.27.022148 UTC**
