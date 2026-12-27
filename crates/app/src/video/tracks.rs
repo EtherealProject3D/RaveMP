@@ -68,17 +68,33 @@ pub fn publish(weak: &slint::Weak<MainWindow>, generation: i32, p: &Playback) {
 impl Playback {
     pub fn select(&mut self, sub: bool, index: i32) -> Result<(), String> {
         let play = &self.pipeline.play;
-        if sub && (0..=play.property::<i32>("n-text")).contains(&index) {
+        let valid = if sub {
+            (0..=play.property::<i32>("n-text")).contains(&index)
+        } else {
+            (0..play.property::<i32>("n-audio")).contains(&index)
+        };
+        if !valid {
+            return Err("Track unavailable.".into());
+        }
+        // Serialize stream changes through a paused seek. Otherwise a second
+        // change can interrupt format negotiation for the preceding seek.
+        let resume = self.running;
+        self.play(false)?;
+        let play = &self.pipeline.play;
+        // Release the held preroll buffer before playbin switches streams.
+        play.send_event(gst::event::FlushStart::new());
+        if sub {
             self.captions = index > 0;
             play.set_property_from_str("flags", &flags(self.pipeline.software, self.captions));
             if self.captions {
                 play.set_property("current-text", index - 1);
             }
-        } else if !sub && (0..play.property::<i32>("n-audio")).contains(&index) {
-            play.set_property("current-audio", index);
         } else {
-            return Err("Track unavailable.".into());
+            play.set_property("current-audio", index);
         }
-        self.seek(self.position, self.rate)
+        play.send_event(gst::event::FlushStop::new(false));
+        let result = self.seek(self.position, self.rate);
+        let restored = self.play(resume);
+        result.and(restored)
     }
 }

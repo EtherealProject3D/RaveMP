@@ -16,6 +16,7 @@ mod selection;
 mod state;
 mod thumbnails;
 mod tiles;
+mod updates;
 mod video;
 mod video_input;
 
@@ -38,6 +39,8 @@ fn main() {
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let prefs = preferences::Preferences::load(&preferences::location());
+    options::configure_scale(prefs.scale_percent);
     #[cfg(feature = "review")]
     let start = std::time::Instant::now();
     slint::BackendSelector::new()
@@ -45,7 +48,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .renderer_name("skia".into())
         .select()?;
     let ui = MainWindow::new()?;
-    let state = controller::bind(&ui);
+    let state = controller::bind(&ui, prefs);
     let bounds = state.borrow().prefs.bounds;
     #[cfg(feature = "review")]
     review::prepare(&ui, start)?;

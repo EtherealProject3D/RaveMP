@@ -6,6 +6,21 @@ pub fn run(ui: &MainWindow, tag: &str) {
     let o = ui.global::<Settings>();
     o.invoke_command("open".into(), 0);
     match tag {
+        "settingsAbout" => o.set_page(4),
+        "settingsGeneral" => o.set_page(0),
+        "settingsAboutSmall" => {
+            o.set_page(4);
+            ui.window().set_size(slint::LogicalSize::new(600., 360.));
+        }
+        "settingsScaleReload" => {
+            assert_eq!(o.get_scale_index(), 3);
+            assert!(!o.get_automatic() && o.get_previews());
+            o.set_page(0);
+            o.invoke_command("reset".into(), 0);
+            o.invoke_command("cancel".into(), 0);
+            o.invoke_command("open".into(), 0);
+            assert_eq!(o.get_scale_index(), 3);
+        }
         "settingsRuntime" => {
             let weak = ui.as_weak();
             Timer::single_shot(Duration::from_millis(930), move || {

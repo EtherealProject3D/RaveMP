@@ -13,7 +13,13 @@ export component Select inherits Rectangle {
     choices := PopupWindow {
         x: 0px; y: 32px; width: root.width; height: root.items.length*31px + 6px; Rectangle { background: #101c32; }
         for name[i] in root.items: Action { x: 3px; width: parent.width - 6px; y: 3px+i*31px; height: 31px;
-            label: name; type-size: 13px; active: i==root.selected; invoked => { choices.close();root.pick(i); } }
+            label: name; type-size: 13px; active: i==root.selected;
+            invoked => {
+                // Closing the popup can drop the row's link to its parent.
+                root.pick(i);
+                choices.close();
+            }
+        }
     }
 }
 export component Switch inherits Rectangle {
@@ -22,7 +28,15 @@ export component Switch inherits Rectangle {
     callback toggle();
     width: 46px; height: 25px; border-radius: 14px;
     background: checked ? #144dff : #38465f;
-    border-color: t.has-hover ? Theme.accent : transparent; border-width: 1px;
+    border-color: t.has-hover || focus.has-focus ? Theme.accent : transparent; border-width: 1px;
+    forward-focus: focus;
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") { root.toggle(); return accept; }
+            return reject;
+        }
+    }
     Rectangle { width: 19px; height: 19px; x: root.checked ? 24px : 3px; border-radius: 10px; background: #fff;
         animate x { duration: 120ms; } }
     t:=TouchArea { mouse-cursor: pointer; accessible-role: checkbox; accessible-checked: root.checked;

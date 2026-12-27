@@ -43,9 +43,8 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn new(ui: &MainWindow) -> Self {
+    pub fn new(ui: &MainWindow, prefs: Preferences) -> Self {
         let path = preferences::location();
-        let prefs = Preferences::load(&path);
         let shortcuts = preferences::shortcuts();
         let browsers = std::array::from_fn(|i| Browser {
             view: prefs.views[i],
@@ -53,10 +52,17 @@ impl Session {
             ..Default::default()
         });
         let weak = ui.as_weak();
-        let writer = Writer::start(path, move || {
-            let _ = weak.upgrade_in_event_loop(|ui| {
-                ui.global::<Library>()
-                    .set_warning("Unable to save settings.".into())
+        let writer = Writer::start(path, move |error| {
+            let _ = weak.upgrade_in_event_loop(move |ui| {
+                let message = error.unwrap_or_default();
+                ui.global::<crate::Settings>()
+                    .set_save_error(message.clone().into());
+                let lib = ui.global::<Library>();
+                if !message.is_empty()
+                    || lib.get_warning().starts_with("Settings could not be saved")
+                {
+                    lib.set_warning(message.into());
+                }
             });
         });
         Self {

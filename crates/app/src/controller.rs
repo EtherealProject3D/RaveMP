@@ -66,14 +66,15 @@ fn pick(ui: &MainWindow, state: State, mode: i32) {
     });
 }
 
-pub fn bind(ui: &MainWindow) -> State {
-    let mut session = Session::new(ui);
+pub fn bind(ui: &MainWindow, prefs: crate::preferences::Preferences) -> State {
+    let mut session = Session::new(ui, prefs);
     session.show(ui);
     session.dashboard(ui);
     session.image_options(ui);
     let state = Rc::new(RefCell::new(session));
     crate::bindings::bind(ui, state.clone());
     crate::options::bind(ui, state.clone());
+    crate::updates::bind(ui, state.clone());
     crate::video_input::bind(ui, state.clone());
     crate::audio::bind(ui, state.clone());
     crate::photos::bind(ui, state.clone());

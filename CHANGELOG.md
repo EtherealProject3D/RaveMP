@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 · Windows preview
+
+Added automatic Windows scaling and six fixed sizes in General. About & Updates shows the version, build ID and package type. Update checks support stable and preview releases, verified downloads, an installation prompt and separate portable copies. Windows Installer now replaces older builds even when they share the same version number. Settings write errors remain visible in Options until a save succeeds.
+
+Fixed dropdowns that closed without applying the selected folder startup mode, file view, behavior, EQ preset, video audio track or subtitle choice. Fixed a playback stall when changing tracks while paused.
+
 ## 0.11.0 · K · Windows packages
 
 Prepared unsigned per-user Windows Installer and portable x64 packages. Added an inventory of Rust dependencies and bundled GStreamer notices. Preserved the last custom EQ curve and captured the current folder when enabling last-folder startup.

@@ -12,7 +12,7 @@
   <a href="#license-and-branding">License</a>
 </p>
 
-**RAVE MP 0.11.0 · Windows x64 preview.** [Install or run portable](#k--windows-packages) · [Build and verification notes](docs/Milestones-F-K.md) · [Manual checks](MANUAL-TESTING.md). The images below are design references.
+**RAVE MP 0.11.1 · Windows x64 preview.** [Download v0.11.1](https://github.com/EtherealProject3D/RaveMP/releases/tag/v0.11.1) · [Install or run portable](#k--windows-packages) · [Build and verification notes](docs/Milestones-F-K.md) · [Manual checks](MANUAL-TESTING.md). The images below are design references.
 
 ## Try the prototype
 
@@ -23,6 +23,12 @@ Choose **Open folder** to fill the browser. Click **Files** to collapse or reope
 Double-click a file or select it and press Enter. **Continue** returns to the current image with its view intact, returns to the current video or audio track paused and reopens older selections. Enable **Recent files** under the gear menu’s **Files & Home** tab to keep a local history across launches. Collapse Files to see that list. This preference starts off.
 
 ### F · Options
+
+In **General → Interface scale**, Automatic follows Windows. For a fixed scale, select 100%, 110%, 125%, 150%, 175% or 200%, choose Apply and reopen RAVE MP. This affects all layouts, including compact audio. Image zoom remains independent.
+
+**About & Updates** shows the app version, build ID, platform and package type. The app checks public GitHub Releases at startup at most once every 24 hours by default. Turn off automatic checks here or enable previews, then choose Apply. Manual checks work even when automatic checks are off. The check sends a request to GitHub with the app version. It does not send your library, filenames or settings.
+
+When an update is available, a cyan dot appears on the gear. Read **What’s new**, then choose **Download update**. The player verifies the package against GitHub’s SHA-256 digest and asks before installing. Windows Installer closes the session for upgrades. **Prepare new copy** creates a separate portable folder alongside the existing one and copies saved preferences and playlists. Apply pending changes first. The original folder stays available.
 
 Open the gear for Files & Home. Each viewer can open its home folder or last successfully visited folder. A blank home path means This PC. The house button goes home immediately. Startup folder changes apply on the next launch. Behavior controls video navigation, frame repeat, wrapping, image filters and the initial audio layout. Apply saves the draft, Cancel discards it and Restore defaults resets just the visible page. Last-folder mode saves paths independently of recent files.
 
@@ -36,7 +42,7 @@ Open the queue and select EQ or Equalizer in either layout. Drag a slider or use
 
 ### I · Video tracks and image formats
 
-Press I in Video to choose available audio or subtitle tracks. A matching UTF-8 .srt beside the video is picked up at open. For driver issues, enable software decoding in General and reopen the file. Video normally tries the system-ranked decoder, then retries software on startup failure. GIFs loop while visible. To bound memory, animations over 500 frames or 96 MiB of decoded frames stay on frame one. The image filter groups PBM, PGM, PPM and PNM as PNM.
+Press I in Video to choose an audio track, select subtitles or turn them off. You can switch tracks while paused and resume from the same frame. A matching UTF-8 .srt beside the video is picked up at open. For driver issues, enable software decoding in General and reopen the file. Video normally tries the system-ranked decoder, then retries software on startup failure. GIFs loop while visible. To bound memory, animations over 500 frames or 96 MiB of decoded frames stay on frame one. The image filter groups PBM, PGM, PPM and PNM as PNM.
 
 ### J · Window and display
 
@@ -156,6 +162,6 @@ See the [first-release plan](PRODUCT-PLAN.md) for confirmed behavior, proposed d
 
 ## License and branding
 
-RAVE MP is a free and open-source project. Its software is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Official Windows releases will be free to download, with corresponding source code available.
+RAVE MP is a free and open-source project. Its software is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Windows downloads are free. See [source archives and notices](SOURCES.md) for the matching sources.
 
 The RAVE MP name, logo and app icon have [separate branding terms](BRANDING.md). You can credit RAVE MP and share unchanged official releases with their original branding. Give modified builds you distribute their own identity unless you have permission to use ours.

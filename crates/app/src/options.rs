@@ -8,6 +8,29 @@ use serde::{Deserialize, Serialize};
 use slint::{ComponentHandle, Model, VecModel, winit_030::WinitWindowAccessor};
 use std::{path::PathBuf, rc::Rc};
 
+const SCALES: [u16; 7] = [0, 100, 110, 125, 150, 175, 200];
+
+fn scale_index(percent: u16) -> i32 {
+    SCALES.iter().position(|&s| s == percent).unwrap_or(0) as i32
+}
+
+pub fn configure_scale(percent: u16) {
+    // Slint caches this setting when the window backend is created. Never
+    // change the system DPI or override a review run's explicit scale.
+    if scale_index(percent) > 0
+        && !(cfg!(feature = "review") && std::env::var_os("SLINT_SCALE_FACTOR").is_some())
+    {
+        // SAFETY: Windows permits setting the process environment. This runs
+        // before constructing the backend or starting application workers.
+        unsafe {
+            std::env::set_var(
+                "SLINT_SCALE_FACTOR",
+                (f32::from(percent) / 100.).to_string(),
+            )
+        };
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Behavior {
@@ -71,8 +94,13 @@ fn draft(ui: &MainWindow, p: &Preferences, page: i32) {
         editor::arrows(ui, false);
     }
     if page <= 0 {
+        o.set_scale_index(scale_index(p.scale_percent));
         o.set_software(b.software);
         o.set_pin(page < 0 && ui.get_pinned());
+    }
+    if page < 0 || page == 4 {
+        o.set_automatic(p.updates.automatic);
+        o.set_previews(p.updates.previews);
     }
     if page < 0 || page == 1 {
         o.set_recent(p.recent_enabled);
@@ -139,6 +167,12 @@ fn apply(ui: &MainWindow, s: &mut Session) {
         }
     }
     ui.set_pinned(o.get_pin());
+    s.prefs.scale_percent = SCALES
+        .get(o.get_scale_index() as usize)
+        .copied()
+        .unwrap_or(0);
+    s.prefs.updates.automatic = o.get_automatic();
+    s.prefs.updates.previews = o.get_previews();
     s.prefs.recent_enabled = o.get_recent();
     if o.get_clear() {
         s.prefs.recent.clear();
@@ -186,6 +220,8 @@ fn browse(ui: &MainWindow, i: usize) {
     });
 }
 pub fn bind(ui: &MainWindow, state: State) {
+    ui.global::<Settings>()
+        .set_start_scale(scale_index(state.borrow().prefs.scale_percent));
     live(ui, &state.borrow());
     let weak = ui.as_weak();
     ui.global::<Settings>().on_command(move |cmd, n| {

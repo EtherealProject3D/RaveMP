@@ -1,6 +1,16 @@
-# RAVE MP 0.11.0 · Windows x64 preview
+# RAVE MP 0.11.1 · Windows x64 preview
 
-**Local review build.** The installer and portable archive are unsigned. No GitHub release, tag or Actions run was created. Before publication, finish the P0 items in MANUAL-TESTING.md, review the third-party notices and source coverage below, and verify the resulting packages on clean Windows.
+**First Windows preview.** The MSI and portable ZIP are unsigned. See [manual testing](../MANUAL-TESTING.md) for the outstanding listening and clean-machine checks, and [source archives and notices](../SOURCES.md) for the packaged dependencies. Builds and tests ran locally.
+
+## 0.11.1 · Preferences and updates
+
+Read the profile before initializing Slint. Automatic leaves monitor scaling to Windows. A fixed value sets the process scale before Slint caches it. Reopening the player applies the new size to input, rendering, window geometry and compact mode together. Old profiles default to Automatic. The settings writer reports failure and recovery to Options.
+
+The desktop shortcut for two registered 0.11.0 packages could still target the original binary. MSI upgrades now remove related products of the same or an older version inside the install transaction. Keep the UpgradeCode stable and increment the package version for each public release.
+
+The update manager checks up to 100 public GitHub releases, ignores drafts and selects the newest eligible semantic version. Use tags like `v0.11.2` and asset names `RAVE-MP-0.11.2-win64.msi` and `RAVE-MP-0.11.2-win64-portable.zip`. Preview tags and assets must use matching version suffixes. Checks and downloads run on workers. Automated checks never download files or install updates.
+
+Packages must have a GitHub-provided SHA-256 digest and a matching size up to 512 MiB. The download and installation handoff each check the bytes. Verification relies on GitHub and the repository publisher. The packages remain unsigned. Portable updates extract to a new sibling folder and copy only saved settings.json and playlists.json. The ZIP cannot supply a Data profile. A manual install remains possible when the API is offline or the repository is private.
 
 ## Changes since Milestone E
 
@@ -14,13 +24,19 @@
 | J · Display | The controller records normal bounds in logical size and physical position. After the native window exists, it restores them on an available monitor and limits size to that display. Fullscreen, compact and maximized sizes do not replace the normal size. Shared icon buttons have delayed labels. |
 | K · Packaging | WiX creates a per-user MSI. Its Viewer feature is required. Desktop and Explorer are optional. The Explorer feature adds a named verb and an Open With candidate for 26 extensions and leaves the Windows default choice alone. The separate portable archive uses a marker to keep settings and playlists in Data. Paths in saved playlists remain absolute. |
 
+## Dropdown handling
+
+The shared Slint selector dispatches the choice before closing the popup. Closing first can detach the row from its parent and lose the callback. Options still edits a draft until Apply. The EQ and video menus update the current session immediately.
+
+The video worker validates the track and pauses the pipeline for each change. It flushes the held preroll buffer around the stream change, seeks at the saved position and rate, then restores the original play state. This prevents playbin from waiting on a paused sink and lets the new stream produce a frame before another change. The videoTracks check also requires the clock to advance without a playback warning after three consecutive changes.
+
 ## Verification on the development PC
 
 Windows x64, NVIDIA GeForce RTX 5070 Ti Laptop GPU, Slint Skia renderer, GStreamer MSVC x64 1.26.11. Tests used generated numbered or silent videos, test images and muted audio. The review feature is excluded from both packages.
 
 | Check | Evidence |
 | --- | --- |
-| Rust | Formatting and all-feature Clippy with warnings denied. 20 standard tests and six explicit fixture or plugin tests, including forward and reverse stepping, variable frame times, 1080p and 4K playback, software decode with a sidecar, audio format continuity and all ten equalizer gains plus bypass. |
+| Rust | The 0.11.1 suite includes 27 standard tests and seven explicit fixture or plugin tests. Coverage includes profile migration, settings write recovery, update selection, package integrity, portable extraction, paused track changes, stepping, variable frame times, 1080p and 4K playback, software decode, audio continuity and equalizer gains. |
 | Preferences and input | Save and reopen, Cancel after reset, conflict and reassignment, image info on a remapped right click, startup folder and no autoplay. The geometry round trip restored 853 × 512 at (65, 76). A separate unit test clamps disconnected monitor coordinates. |
 | Playback | The 7 s numbered 1080p run drew 210 frames using d3d12h264dec. Track selection switched between two silent audio tracks and toggled embedded captions. Screenshot review caught the caption overlapping the windowed controls. The corrected capture shows the cue above the seek bar. |
 | Audio | Queue and playlist creation, reload, missing items, drag and dock, pointer controls and transitions. The 180 s muted FLAC run retained one playback generation through six layout switches. At 18 ten-second samples, the largest difference between the displayed position and timer target was 60 ms. Peak working set was 234 MiB. This measures UI clock progress, not sound latency. |
@@ -28,7 +44,7 @@ Windows x64, NVIDIA GeForce RTX 5070 Ti Laptop GPU, Slint Skia renderer, GStream
 | Display | Captured Files & Home, Controls, compact reference, full playlists, EQ, video and photos with Slint scale overrides at 100%, 125%, 150% and 200%. The compact expected and actual frames use matching bounds. The caret, text, art crop, icon strokes, spectrum bars, EQ labels, panel geometry and playlist details still differ from the concepts. Screenshots are sampled checks. Native cross-monitor DPI, every focus and hover state and pixel equivalence remain unverified. |
 | Packaging | MSI administrative extraction and isolated viewer-only installation and removal. An unrelated file survived uninstall. Portable launch with a fresh plugin cache and system-only PATH loaded GStreamer from the extracted app, rendered via D3D12 and saved Data/settings.json. |
 
-The manual checklist separates physical input, listening, clean-machine and long-session checks from the automated results. The release review should record new failures as issues before publication.
+The dropdown retest clicked rendered menu rows at 100%, 125%, 150% and 200% Slint scale. All 12 cases passed. These scale overrides exercise layout and hit testing on one screen. The manual checklist covers physical displays, input, listening, clean-machine and long-session checks.
 
 ## Reproduce locally
 
@@ -44,6 +60,16 @@ cargo build --release --locked --features review
 
 In the review build, set RAVE_REVIEW to the case name and SLINT_SCALE_FACTOR to the scale before launching target/release/rave-mp.exe with a fixture path. Cases quit automatically and write under target/review. Run settingsSave, settingsReload, settingsRuntime and geometrySave, geometryLoad in order with image-check/03.png. Use audio-check/01.flac for audioEQMini, audioEQ, audioSoak and the playlist cases. Use format-check/tracks.mkv for videoTracks and format-check/animated.gif for formatGIF. Prefix fixture paths with target/. Use a warm plugin cache for timed interaction checks. Remove both review variables before running a production build.
 
+Use these additional review cases at the default logical window size. Each checks the result after clicking the menu and a row.
+
+| RAVE_REVIEW | Fixture | Expected result |
+| --- | --- | --- |
+| settingsDropdowns | target/image-check/03.png | Images changes to Last folder and Details. Behavior changes to Wrap around. |
+| settingsScale, settingsScaleReload | target/image-check/03.png | Select 125%, change both update switches and Apply. The second run verifies persistence and Cancel. |
+| settingsGeneral, settingsAbout, settingsAboutSmall | target/image-check/03.png | Inspect the General and About pages at default width and the About page at minimum width. |
+| audioDropdowns | target/audio-check/01.flac | Full Bass boost and compact Voice update gains without restarting playback. |
+| videoDropdowns | target/format-check/tracks.mkv | Paused video selects Audio 2, disables captions and restores them. |
+
 Install the WiX tool locally using a .NET SDK. The WiX UI extension is cached for the build user. The build script stages into a new directory each time and writes packages under target/packages.
 
 ```powershell
@@ -57,6 +83,6 @@ target\wix\wix.exe extension add WixToolset.UI.wixext/4.0.6 -g
 
 RAVE MP code is GPL-3.0-only. Name, logo and icon use BRANDING.md. Slint packages declare a GPL-3.0-only option. The MSI and ZIP carry the application terms, Rust metadata and available notice texts, the GStreamer version manifest and supplied license tree, and a native binary inventory with hashes. The inventory includes build dependencies. It does not establish redistribution clearance.
 
-The Windows Cargo metadata pass listed 354 packages. 34 lacked a matching top-level license or notice file in their package directory, including the workspace application whose license is at the repository root. Review Rust.csv rows with zero notices against the exact upstream versions. Check Skia and bundled components separately. The full runtime includes codec and encoder plugins beyond the visible player functions. The supplied FFmpeg and x264 notices, for example, list different licenses. Confirm the required notices and corresponding sources for the binaries actually shipped, including GStreamer, plugin dependencies, Rust libraries and native runtime files. Review the runtime set and update it as needed before public release.
+Review Rust.csv rows with zero notices against the exact upstream versions. The workspace application has its license at the repository root. Check Skia and bundled components separately. The full runtime includes codec and encoder plugins beyond the visible player functions. The supplied FFmpeg and x264 notices, for example, list different licenses. Confirm the required notices and corresponding sources for the binaries actually shipped, including GStreamer, plugin dependencies, Rust libraries and native runtime files. Review the runtime set and update it as needed before public release.
 
 The source ZIP made with git archive contains the tracked project at the release commit, including Cargo.lock, selected branding, tests and build scripts. It excludes dependency source trees, ignored design work, fixtures, packages and local user data. Keep that distinction when preparing a public source distribution. Check SHA256SUMS after transfer. Do not publish the contents of target/review or a portable folder that has already been used.

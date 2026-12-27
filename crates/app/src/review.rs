@@ -1,4 +1,5 @@
 mod audio;
+mod dropdowns;
 mod options;
 mod photos;
 use crate::{Library, MainWindow, Video};
@@ -52,6 +53,22 @@ pub fn prepare(ui: &MainWindow, start: Instant) -> Result<(), Box<dyn std::error
             );
         }
     })?;
+    if matches!(
+        tag.as_str(),
+        "settingsDropdowns" | "videoDropdowns" | "settingsScale"
+    ) {
+        let scale = tag == "settingsScale";
+        let video = tag == "videoDropdowns";
+        let finish = move |ui: &MainWindow| capture(ui, 150, dir, tag, count);
+        if scale {
+            dropdowns::scale(ui, finish);
+        } else if video {
+            dropdowns::video(ui, finish);
+        } else {
+            dropdowns::options(ui, finish);
+        }
+        return Ok(());
+    }
     if tag.starts_with("settings") {
         options::run(ui, &tag);
     }
@@ -224,6 +241,7 @@ fn review_video(ui: &MainWindow, case: &str) {
             use slint::Model;
             assert_eq!(v.get_audio_tracks().row_count(), 2);
             assert_eq!(v.get_subtitles().row_count(), 2);
+            let before = v.get_fraction();
             command("audio", 1.);
             command("subtitles", 0.);
             command("subtitles", 1.);
@@ -232,6 +250,9 @@ fn review_video(ui: &MainWindow, case: &str) {
             slint::Timer::single_shot(Duration::from_millis(850), move || {
                 let ui = w.unwrap();
                 let v = ui.global::<Video>();
+                let warning = ui.global::<Library>().get_warning();
+                assert!(warning.is_empty(), "{warning}");
+                assert!(v.get_playing() && v.get_fraction() > before);
                 assert_eq!(v.get_audio_index(), 1);
                 assert_eq!(v.get_sub_index(), 1);
             });

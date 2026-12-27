@@ -1,5 +1,10 @@
 export struct FolderChoice { path:string, last:bool, view:int }
 export global Settings {
+    in-out property <int> scale-index;
+    in property <int> start-scale;
+    in property <string> save-error;
+    in-out property <bool> automatic;
+    in-out property <bool> previews;
     in-out property <bool> software;
     in property <bool> force-software;
     in-out property <int> page: 1;

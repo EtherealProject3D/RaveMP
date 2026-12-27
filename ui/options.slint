@@ -4,6 +4,7 @@ import { Settings } from "settings.slint";
 import { FolderOptions } from "options-files.slint";
 import { Theme,Action } from "controls.slint";
 import { Select,Switch,Label } from "settings-widgets.slint";
+import { About } from "about.slint";
 
 component Behavior inherits Rectangle {
     for name[i] in ["When switching videos","Video arrow preset","Hold to repeat frame steps","At first or last file","Open audio in","Remember image filters"]: Rectangle {
@@ -30,7 +31,7 @@ component Behavior inherits Rectangle {
 export component Options inherits Rectangle {
     background: #080d17;
     property <length> side: self.width<760px ? 62px : clamp(self.width*0.195,160px,235px);
-    property <[string]> pages: ["General","Files & Home","Behavior","Controls"];
+    property <[string]> pages: ["General","Files & Home","Behavior","Controls","About & Updates"];
     TouchArea {}
     Image { x: 15px; y: 12px; width: 106px; height: 18px; source: @image-url("wordmark.png"); image-fit: contain; }
     Label { y: 0px; height: 42px; text: "Options"; font-size: 17px; }
@@ -39,9 +40,9 @@ export component Options inherits Rectangle {
     Rectangle { y: 42px; height: 1px; background: Theme.rule; }
     Rectangle { x: root.side; y: 43px; height: root.height - 108px; width: 1px; background: Theme.rule; }
     for name[i] in root.pages: Action {
-        x: 9px; y: 57px+i*45px; width: root.side - 18px; height: 42px;
-        label: name; active: i==Settings.page; type-size: 15px; icon-only: root.side<100px;
-        glyph: i==0 ? @image-url("icons/gear.svg") : i==1 ? @image-url("icons/folder.svg") : i==2 ? @image-url("icons/filter.svg") : @image-url("icons/list.svg");
+        x: 9px; y: 52px+i*min(45px,(root.height - 120px)/5); width: root.side - 18px; height: min(42px,(root.height - 120px)/5 - 2px);
+        label: name; active: i==Settings.page; type-size: root.side<180px ? 13px : 15px; icon-only: root.side<100px;
+        glyph: i==0 ? @image-url("icons/gear.svg") : i==1 ? @image-url("icons/folder.svg") : i==2 ? @image-url("icons/filter.svg") : i==3 ? @image-url("icons/list.svg") : @image-url("icons/info.svg");
         background: self.active ? #0e2c50 : self.hot ? #152238 : transparent;
         if self.active: Rectangle { x: 0px; width: 4px; border-radius: 2px; background: Theme.accent; }
         invoked => { Settings.page=i; }
@@ -53,8 +54,17 @@ export component Options inherits Rectangle {
         if Settings.page==1: FolderOptions { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
         if Settings.page==3: KeyList { x: 0px; y: 55px; width: parent.width - 12px; height: parent.height - 55px; }
         if Settings.page==2: Behavior { x: 0px; y: 55px; width: parent.width - 12px; height: 400px; }
+        if Settings.page==4: About { x: 0px; y: 52px; width: parent.width - 12px; height: 400px; }
         if Settings.page==0: Rectangle {
-            y: 65px; height: 176px;
+            y: 59px; height: 90px;
+            Label { x: 0px; y: 0px; height: 31px; text: "Interface scale"; }
+            Select { x: 238px; y: 0px; width: 210px;
+                items: ["Automatic (Windows)", "100%", "110%", "125%", "150%", "175%", "200%"];
+                selected: Settings.scale-index; pick(n) => { Settings.scale-index=n; } }
+            Label { x: 0px; y: 40px; text: Settings.scale-index==Settings.start-scale ? "Automatic follows the display scale set in Windows." : "Apply and reopen RAVE MP to use this scale."; color: Theme.accent; }
+        }
+        if Settings.page==0: Rectangle {
+            y: 155px; height: 211px;
             Label { x: 0px; y: 0px; text: "Always on top for this session"; }
             Label {x: 0px; y: 144px; text: "Software video decoding"; }
             Switch {x: 238px; y: 144px; checked: Settings.software; label: "Use software decoding"; toggle=>{Settings.software=!Settings.software;}}
@@ -68,7 +78,8 @@ export component Options inherits Rectangle {
     Action { x: 14px; y: parent.height - 49px; width: 142px; height: 34px; label: "Restore defaults";
         invoked => {Settings.command("reset",0);} }
     Label { x: 162px; y: parent.height - 58px; height: 50px; width: parent.width - 405px; wrap: word-wrap;
-        text: Settings.error; font-size: 12px; color: #ffa9a8; }
+        text: Settings.error!="" ? Settings.error : Settings.save-error!="" ? Settings.save-error : Settings.scale-index!=Settings.start-scale ? "Scale changes after reopening RAVE MP." : "";
+        font-size: 12px; color: Settings.error!="" || Settings.save-error!="" ? #ffa9a8 : Theme.accent; }
     Action { x: parent.width - 230px; y: parent.height - 49px; width: 100px; height: 34px; label: "Cancel";
         outlined: true; invoked => {Settings.command("cancel",0);} }
     Action { x: parent.width - 116px; y: parent.height - 49px; width: 100px; height: 34px; label: "Apply";

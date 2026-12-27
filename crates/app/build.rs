@@ -2,6 +2,11 @@ use image::imageops::FilterType;
 use std::{env, error::Error, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let build = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+    println!(
+        "cargo:rustc-env=RAVE_BUILD_ID={}",
+        build.format("%Y.%m.%d.%H%M%S")
+    );
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let brand = PathBuf::from("../../Branding/Play-Stacks");
     let logo = brand.join("B.png");

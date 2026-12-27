@@ -1,7 +1,8 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="$(var.Name)" Manufacturer="EtherealProject3D" Version="$(var.Version)"
            UpgradeCode="$(var.Upgrade)" Scope="perUser" Language="1033">
-    <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
     <Icon Id="Player.ico" SourceFile="$(var.Icon)" />
     <Property Id="ARPPRODUCTICON" Value="Player.ico" />

@@ -141,6 +141,34 @@ fn playback_benchmark() {
 }
 
 #[test]
+#[ignore = "requires the silent two-track MKV with embedded subtitles"]
+fn paused_track_changes_preserve_frame_and_resume() {
+    let mut p = Playback::load(fixture("../format-check/tracks.mkv"), 0., true).unwrap();
+    p.play(true).unwrap();
+    p.seek(3_100_000_000, 0.5).unwrap();
+    p.play(false).unwrap();
+    let paused = p.position;
+    for (sub, index) in [(false, 1), (true, 0), (true, 1), (false, 0)] {
+        p.select(sub, index).unwrap();
+        assert!(!p.running && p.rate == 0.5);
+        assert!(p.position.abs_diff(paused) < 500_000);
+        let play = &p.pipeline.play;
+        assert!(play.property::<bool>("mute"));
+        if sub {
+            assert_eq!(p.captions, index != 0);
+        } else {
+            assert_eq!(play.property::<i32>("current-audio"), index);
+        }
+    }
+    p.play(true).unwrap();
+    let limit = Instant::now() + Duration::from_secs(3);
+    while p.position <= paused && Instant::now() < limit {
+        p.tick().unwrap();
+    }
+    assert!(p.running && p.position > paused);
+}
+
+#[test]
 #[ignore = "requires the format fixtures"]
 fn sidecar_and_software_decoder() {
     let p = Playback::open(fixture("../format-check/sidecar.mp4"), 0., true, true).unwrap();

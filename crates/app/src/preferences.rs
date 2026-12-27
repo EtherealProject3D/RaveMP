@@ -10,6 +10,8 @@ use windows::Win32::{System::Com::CoTaskMemFree, UI::Shell::*};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Preferences {
+    pub scale_percent: u16,
+    pub updates: crate::updates::Preferences,
     pub bindings: crate::bindings::Map,
     pub behavior: crate::options::Behavior,
     pub bounds: Option<crate::geometry::Bounds>,
@@ -48,6 +50,8 @@ pub fn shortcuts() -> Vec<PathBuf> {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            scale_percent: 0,
+            updates: Default::default(),
             bindings: Default::default(),
             behavior: Default::default(),
             bounds: None,
@@ -131,15 +135,27 @@ pub struct Writer {
     worker: Option<thread::JoinHandle<()>>,
 }
 impl Writer {
-    pub fn start(path: PathBuf, on_error: impl Fn() + Send + 'static) -> Self {
+    pub fn start(path: PathBuf, report: impl Fn(Option<String>) + Send + 'static) -> Self {
         let (tx, rx) = mpsc::channel::<Preferences>();
         let worker = thread::spawn(move || {
+            let mut failed = false;
             while let Ok(mut prefs) = rx.recv() {
                 for next in rx.try_iter() {
                     prefs = next;
                 }
-                if prefs.save(&path).is_err() {
-                    on_error();
+                match prefs.save(&path) {
+                    Err(e) => {
+                        failed = true;
+                        report(Some(format!(
+                            "Settings could not be saved to {} ({e}).",
+                            path.display()
+                        )));
+                    }
+                    Ok(()) if failed => {
+                        failed = false;
+                        report(None);
+                    }
+                    Ok(()) => {}
                 }
             }
         });
@@ -167,13 +183,40 @@ impl Drop for Writer {
 mod tests {
     use super::*;
     #[test]
+    fn settings_writer_reports_path_and_recovers() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("settings.json");
+        fs::create_dir(&path).unwrap();
+        let (tx, rx) = mpsc::channel();
+        let writer = Writer::start(path.clone(), move |e| tx.send(e).unwrap());
+        let wait = std::time::Duration::from_secs(5);
+        writer.store(&Preferences::default());
+        assert!(
+            rx.recv_timeout(wait)
+                .unwrap()
+                .unwrap()
+                .contains("settings.json")
+        );
+        fs::remove_dir(&path).unwrap();
+        writer.store(&Preferences::default());
+        assert!(rx.recv_timeout(wait).unwrap().is_none());
+    }
+    #[test]
+    fn previous_version_keeps_settings() {
+        let old: Preferences =
+            serde_json::from_str(r#"{"views":[0,2,1,0],"behavior":{"wrap":true}}"#).unwrap();
+        assert!(old.behavior.wrap && old.updates.automatic && !old.updates.previews);
+        assert_eq!(old.scale_percent, 0);
+        assert_eq!(old.views, [0, 2, 1, 0]);
+    }
+    #[test]
     fn settings_survive_close_without_history() {
         let root = std::env::temp_dir().join(format!("rave-settings-{}", std::process::id()));
         fs::create_dir(&root).unwrap();
         let path = root.join("settings.json");
         assert_eq!(Preferences::load(&path).panel, 1);
         for panel in [2, 0, 1] {
-            let writer = Writer::start(path.clone(), || panic!("save failed"));
+            let writer = Writer::start(path.clone(), |_| panic!("save failed"));
             let prefs = Preferences {
                 panel,
                 pins: vec!["C:\\Photos".into()],

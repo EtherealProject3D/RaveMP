@@ -21,7 +21,11 @@ pub(super) fn start(
 ) {
     ui.global::<Audio>().set_muted(true);
     wait_for_track(ui, case == "audioMixed", Instant::now(), move |ui| {
-        capture(ui, prepare(ui, &case));
+        if case == "audioDropdowns" {
+            super::dropdowns::audio(ui, move |ui| capture(ui, 150));
+        } else {
+            capture(ui, prepare(ui, &case));
+        }
     });
 }
 

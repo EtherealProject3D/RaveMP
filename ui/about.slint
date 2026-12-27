@@ -1,0 +1,49 @@
+import { Theme, Action } from "controls.slint";
+import { Label, Switch } from "settings-widgets.slint";
+import { Settings } from "settings.slint";
+
+export global Updates {
+    in property <string> version;
+    in property <string> build;
+    in property <string> installation;
+    in property <string> status: "Ready to check GitHub Releases.";
+    in property <string> action;
+    in property <bool> busy;
+    in property <bool> available;
+    in property <bool> failed;
+    callback command(string);
+}
+
+export component About inherits Rectangle {
+    Rectangle {
+        x: 0px; y: 0px; height: 104px; background: #0e1a30;
+        border-radius: 8px; border-width: 1px; border-color: #253853;
+        Image { x: 16px; y: 17px; width: 170px; height: 31px; source: @image-url("wordmark.png"); image-fit: contain; }
+        Label { x: 17px; y: 59px; text: "Version " + Updates.version; color: Theme.accent; font-weight: 700; font-size: 16px; }
+        for title[i] in ["Build","Platform","Installation"]: Rectangle {
+            x: max(206px, parent.width - 312px); y: 12px+i*27px; width: parent.width - self.x - 10px; height: 26px;
+            Label { x: 0px; text: title; color: #a8bdd8; }
+            Label { x: 90px; text: i==0 ? Updates.build : i==1 ? "Windows x64" : Updates.installation; }
+        }
+    }
+    Label { x: 0px; y: 126px; height: 24px; text: "Software updates"; font-size: 18px; font-weight: 700; }
+    Label { x: 0px; y: 154px; width: parent.width; height: 42px; text: Updates.status;
+        color: Updates.failed ? #ffa9a8 : Updates.available ? Theme.accent : #b7c7de; wrap: word-wrap; }
+    Action { x: 0px; y: 205px; height: 35px; width: 172px; label: "Check for updates";
+        primary: Updates.action=="" && !Updates.busy; outlined: !self.primary;
+        interactive: !Updates.busy; quiet: Updates.busy; invoked => { Updates.command("check"); } }
+    if Updates.action!="": Action { x: 184px; y: 205px; height: 35px; width: 187px;
+        label: Updates.action; primary: true; interactive: !Updates.busy; invoked => { Updates.command("next"); } }
+    for label[i] in ["Automatically check once a day","Include preview releases"]: Rectangle {
+        x: 0px; y: 255px+i*42px; height: 42px;
+        Label { x: 0px; text: label; }
+        Switch { x: parent.width - 48px; label: i==0 ? "Automatic update checks" : "Preview releases";
+            checked: i==0 ? Settings.automatic : Settings.previews;
+            toggle => { if i==0 { Settings.automatic=!Settings.automatic; } else { Settings.previews=!Settings.previews; } } }
+    }
+    Rectangle { x: 0px; y: 348px; height: 1px; background: Theme.rule; }
+    for title[i] in ["What’s new","GitHub","Licenses"]: Action {
+        x: i*129px; y: 362px; height: 32px; width: 120px; label: title; outlined: true;
+        invoked => { Updates.command(i==0 ? "notes" : i==1 ? "github" : "licenses"); }
+    }
+}
